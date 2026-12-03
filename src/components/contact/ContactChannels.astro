@@ -1,0 +1,85 @@
+---
+import Icon from '@/components/icons/Icon.astro'
+import type { IconName } from '@/components/icons/icons'
+import { contact } from '@/data/contact'
+import { whatsappUrl } from '@/lib/whatsapp'
+
+interface Channel {
+  icon: IconName
+  label: string
+  value: string
+  href?: string
+  external?: boolean
+}
+
+const channels: Channel[] = [
+  {
+    icon: 'whatsapp',
+    label: 'WhatsApp',
+    value: contact.whatsapp.display,
+    href: whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage),
+    external: true,
+  },
+  {
+    icon: 'mail',
+    label: 'E-mail',
+    value: contact.email,
+    href: `mailto:${contact.email}`,
+  },
+  {
+    icon: 'mapPin',
+    label: 'Endereço',
+    value: `${contact.address.street} · ${contact.address.district} · ${contact.address.city}/${contact.address.state}`,
+    href: contact.address.directionsUrl,
+    external: true,
+  },
+  {
+    icon: 'clock',
+    label: 'Horário de atendimento',
+    value: contact.hours.display,
+  },
+]
+
+const rowClasses =
+  'group flex items-center gap-4 rounded-[20px] border border-stone bg-white py-4 pr-5 pl-4 transition-[border-color,box-shadow] duration-300 ease-out-quart'
+const linkRowClasses = 'hover:border-brand/40 hover:shadow-[0_12px_28px_-16px_rgba(215,40,47,0.35)]'
+---
+
+<ul class="flex flex-col gap-3">
+  {channels.map(({ icon, label, value, href, external }) => {
+    const content = (
+      <>
+        <span class="flex shrink-0 rounded-[14px] bg-blush p-3 text-brand transition-transform duration-300 ease-out-quart group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0">
+          <Icon name={icon} class="size-[22px]" />
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="text-[13px] text-graphite">{label}</span>
+          <span class="text-[17px] font-semibold break-words text-ink">{value}</span>
+        </span>
+        {href && (
+          <Icon
+            name="arrow"
+            class="size-5 shrink-0 text-ink transition-[transform,color] duration-300 ease-out-quart group-hover:translate-x-1.5 group-hover:text-brand motion-reduce:group-hover:translate-x-0"
+          />
+        )}
+      </>
+    )
+
+    return (
+      <li>
+        {href ? (
+          <a
+            href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            class:list={[rowClasses, linkRowClasses]}
+          >
+            {content}
+          </a>
+        ) : (
+          <div class={rowClasses}>{content}</div>
+        )}
+      </li>
+    )
+  })}
+</ul>
