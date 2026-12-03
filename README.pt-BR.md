@@ -143,7 +143,7 @@ Settings > Pages > Custom domain: lovatto.plovatto.dev
 
 ## Contribuição
 
-Leia o [guia de contribuição](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md).
+Leia o [guia de contribuição](CONTRIBUTING.md).
 
 ## Segurança
 
