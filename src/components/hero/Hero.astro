@@ -1,0 +1,210 @@
+---
+import Button from '@/components/Button.astro'
+import Icon from '@/components/icons/Icon.astro'
+import { contact } from '@/data/contact'
+import { insurances } from '@/data/insurances'
+import { whatsappUrl } from '@/lib/whatsapp'
+import { yearsSince } from '@/lib/years'
+import './hero.css'
+
+const years = yearsSince(contact.foundedYear)
+
+const stats = [
+  { value: 100, suffix: '%', label: 'recomendam no Facebook' },
+  { value: years, suffix: ' anos', label: `de mercado · desde ${contact.foundedYear}` },
+  { value: insurances.length, suffix: ' ramos', label: 'de seguro, um só lugar' },
+]
+
+const gridColumns = Array.from({ length: 16 }, (_, index) => index)
+const gridRows = Array.from({ length: 11 }, (_, index) => index)
+---
+
+<section
+  data-hero
+  aria-labelledby="hero-title"
+  class="hero relative isolate overflow-hidden bg-ink pt-[calc(var(--nav-height)+2.5rem)] pb-16 text-white lg:pt-[calc(var(--nav-height)+4.5rem)] lg:pb-28"
+>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+    <div class="hero-grid absolute top-0 left-1/2 h-[960px] w-[1440px] -translate-x-1/2">
+      {
+        gridColumns.map((index) => (
+          <span class="hero-grid-line hero-grid-col" style={`--i: ${index}; left: ${index * 96}px`} />
+        ))
+      }
+      {
+        gridRows.map((index) => (
+          <span class="hero-grid-line hero-grid-row" style={`--i: ${index}; top: ${index * 96}px`} />
+        ))
+      }
+    </div>
+    <span class="hero-glow hero-glow-main hero-loop"></span>
+    <span class="hero-glow hero-glow-warm hero-loop"></span>
+    <span class="hero-glow hero-glow-sand hero-loop"></span>
+  </div>
+
+  <div
+    class="page-container grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] lg:gap-10"
+  >
+    <div class="flex max-w-[700px] flex-col items-start gap-7 lg:gap-8">
+      <p
+        class="hero-enter inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/7 py-[7px] pr-4 pl-2 text-sm font-medium"
+        style="--delay: 60ms"
+      >
+        <span class="rounded-full bg-brand px-2.5 py-1 text-xs font-bold">{years} anos</span>
+        <span class="text-white/85">Protegendo Canela e a Serra Gaúcha</span>
+      </p>
+
+      <h1
+        id="hero-title"
+        class="text-[clamp(2.5rem,12.4vw,4.5rem)] leading-[0.96] font-extrabold tracking-[-0.05em] lg:text-[clamp(3.5rem,5.7vw,5.125rem)]"
+      >
+        <span class="hero-line-mask">
+          <span class="hero-line" style="--delay: 140ms">Cuidamos de tudo{' '}</span>
+        </span>
+        <span class="hero-line-mask">
+          <span class="hero-line" style="--delay: 250ms">
+            que é <span class="relative inline-block font-serif text-[1.22em] font-normal tracking-[-0.01em] italic">
+              <span class="bg-linear-to-r from-coral to-brand bg-clip-text pr-[0.06em] text-transparent"
+                >importante</span
+              >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 420 24"
+                fill="none"
+                class="hero-pen absolute -bottom-[0.12em] left-0 w-full overflow-visible"
+              >
+                <defs>
+                  <linearGradient id="hero-pen-ink" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" style="stop-color: var(--color-coral)"></stop>
+                    <stop offset="1" style="stop-color: var(--color-brand)"></stop>
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M6 17C78 9 160 6 238 8.5C300 10.5 352 13 414 7"
+                  pathLength="1"
+                  stroke="url(#hero-pen-ink)"
+                  stroke-width="5"
+                  stroke-linecap="round"></path>
+              </svg>
+            </span>{' '}
+          </span>
+        </span>
+        <span class="hero-line-mask">
+          <span class="hero-line" style="--delay: 360ms">para você.</span>
+        </span>
+      </h1>
+
+      <p
+        class="hero-enter max-w-[540px] text-[17px] leading-[1.58] text-white/70 sm:text-[19px]"
+        style="--delay: 520ms"
+      >
+        Comparamos as principais seguradoras e montamos um estudo personalizado para você pagar o
+        justo pelo seguro certo — com gente que te conhece pelo nome.
+      </p>
+
+      <div class="hero-enter flex flex-wrap items-center gap-3" style="--delay: 640ms">
+        <Button href="#contato" arrow>Fazer cotação grátis</Button>
+        <Button
+          variant="glass"
+          href={whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="whatsapp" class="size-[18px] shrink-0" />
+          Falar no WhatsApp
+        </Button>
+      </div>
+
+      <dl
+        class="hero-enter flex flex-wrap items-center gap-x-8 gap-y-5 pt-3"
+        style="--delay: 760ms"
+      >
+        {
+          stats.map((stat, index) => (
+            <div
+              class:list={[
+                'relative flex flex-col-reverse gap-0.5',
+                index > 0 &&
+                  'sm:before:absolute sm:before:top-1/2 sm:before:-left-4 sm:before:h-10 sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-white/14',
+              ]}
+            >
+              <dt class="text-[13px] text-white/55">{stat.label}</dt>
+              <dd class="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
+                <span
+                  data-count-to={stat.value}
+                  class="inline-block text-right"
+                  style={`min-width: ${String(stat.value).length}ch`}
+                >
+                  {stat.value}
+                </span>
+                {stat.suffix}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+  </div>
+
+  <div
+    aria-hidden="true"
+    class="hero-enter absolute bottom-8 left-1/2 hidden -translate-x-1/2 items-center gap-2.5 lg:flex"
+    style="--delay: 1100ms"
+  >
+    <span class="relative h-[34px] w-[22px] rounded-[11px] border-[1.5px] border-white/40">
+      <span
+        class="hero-wheel hero-loop absolute top-[5.5px] left-1/2 -ml-[1.5px] h-[7px] w-[3px] rounded-[2px] bg-white/80"
+      ></span>
+    </span>
+    <span class="text-xs font-medium tracking-[0.04em] text-white/50">Role para descobrir</span>
+  </div>
+</section>
+
+<script>
+  import { animate, inView } from 'motion'
+
+  import { countUpValue } from '@/lib/count-up'
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]')
+
+  if (hero) {
+    hero.dataset.offscreen = ''
+
+    inView(hero, () => {
+      delete hero.dataset.offscreen
+
+      return () => {
+        hero.dataset.offscreen = ''
+      }
+    })
+  }
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-count-to]').forEach((counter) => {
+      const target = Number(counter.dataset.countTo)
+
+      if (!Number.isFinite(target)) {
+        return
+      }
+
+      counter.textContent = '0'
+
+      const stop = inView(
+        counter,
+        () => {
+          stop()
+          animate(0, 1, {
+            duration: 1.6,
+            delay: Math.max(0, 0.9 - performance.now() / 1000),
+            ease: 'linear',
+            onUpdate: (progress) => {
+              counter.textContent = String(countUpValue(target, progress))
+            },
+          })
+        },
+        { amount: 'all' },
+      )
+    })
+  }
+</script>
