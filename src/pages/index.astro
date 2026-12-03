@@ -2,13 +2,11 @@
 import Hero from '@/components/hero/Hero.astro'
 import InsuranceLines from '@/components/insurance/InsuranceLines.astro'
 import Marquee from '@/components/marquee/Marquee.astro'
+import HowItWorks from '@/components/sections/HowItWorks.astro'
+import WhyLovatto from '@/components/sections/WhyLovatto.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
-const sections = [
-  { id: 'como-funciona', title: 'Seu seguro em 3 passos simples.' },
-  { id: 'por-que', title: 'Uma corretora de verdade faz toda a diferença.' },
-  { id: 'contato', title: 'Vamos conversar sobre o seu seguro?' },
-]
+const sections = [{ id: 'contato', title: 'Vamos conversar sobre o seu seguro?' }]
 ---
 
 <BaseLayout
@@ -19,6 +17,8 @@ const sections = [
     <Hero />
     <Marquee />
     <InsuranceLines />
+    <HowItWorks />
+    <WhyLovatto />
     {sections.map(({ id, title }) => (
       <section id={id} class="flex min-h-[70svh] items-center py-24">
         <div class="page-container">
