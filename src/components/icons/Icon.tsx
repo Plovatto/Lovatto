@@ -1,12 +1,15 @@
+import type { ReactNode } from 'react'
+
 import { type IconName, icons } from '@/components/icons/icons'
 
 interface IconProps {
   name: IconName
-  className?: string
+  className?: string | undefined
   label?: string
+  children?: ReactNode
 }
 
-export function Icon({ name, className, label }: IconProps) {
+export function Icon({ name, className, label, children }: IconProps) {
   const { size, strokeWidth, paths } = icons[name]
 
   return (
@@ -25,9 +28,7 @@ export function Icon({ name, className, label }: IconProps) {
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      {paths.map((d) => (
-        <path key={d} d={d} />
-      ))}
+      {children ?? paths.map((d) => <path key={d} d={d} />)}
     </svg>
   )
 }
