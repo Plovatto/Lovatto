@@ -1,0 +1,63 @@
+---
+import { MarqueeMotion } from '@/components/marquee/MarqueeMotion'
+import { insurances } from '@/data/insurances'
+import '@/styles/marquee.css'
+
+const copies = 3
+
+const tapes = [
+  {
+    placement: 'top-[205px] rotate-[2.4deg] sm:top-[255px] lg:top-[285px]',
+    tape: 'border border-stone bg-white py-4 text-ink sm:py-[22px]',
+    word: 'text-[22px] font-extrabold tracking-[-0.02em] sm:text-[26px] lg:text-[30px]',
+    star: 'text-brand',
+    duration: '70s',
+    direction: 'normal',
+    decorative: false,
+  },
+  {
+    placement: 'top-[110px] -rotate-[2.6deg] sm:top-[135px] lg:top-[150px]',
+    tape: 'bg-brand py-3 text-white sm:py-[22px]',
+    word: 'font-serif text-[32px] italic tracking-[-0.01em] sm:text-[40px] lg:text-[46px]',
+    star: 'text-white',
+    duration: '90s',
+    direction: 'reverse',
+    decorative: true,
+  },
+] as const
+---
+
+<section aria-label="Linhas de seguro" class="relative overflow-hidden bg-cream">
+  <MarqueeMotion client:visible className="relative h-[300px] sm:h-[380px] lg:h-[432px]">
+    {tapes.map(({ placement, tape, word, star, duration, direction, decorative }) => (
+      <div
+        class:list={['absolute left-[-30%] w-[160%] -translate-y-1/2', placement]}
+        aria-hidden={decorative ? 'true' : undefined}
+      >
+        <div class:list={['overflow-hidden whitespace-nowrap', tape]}>
+          <div
+            class="marquee-track"
+            data-direction={direction}
+            style={`--marquee-duration: ${duration}; --marquee-copies: ${copies}`}
+          >
+            {Array.from({ length: copies }, (_, copy) => (
+              <ul
+                class="flex shrink-0 list-none items-center gap-6 pr-6 sm:gap-9 sm:pr-9"
+                aria-hidden={copy === 0 ? undefined : 'true'}
+              >
+                {insurances.map(({ name }) => (
+                  <li class="flex items-center gap-6 sm:gap-9">
+                    <span class:list={['leading-none', word]}>{name}</span>
+                    <span aria-hidden="true" class:list={['text-base sm:text-xl', star]}>
+                      ✦
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    ))}
+  </MarqueeMotion>
+</section>

@@ -1,0 +1,60 @@
+import { type ReactNode, useEffect, useRef } from 'react'
+import {
+  useInView,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useVelocity,
+} from 'motion/react'
+
+import { marqueePlaybackRate } from '@/lib/marquee'
+
+interface MarqueeMotionProps {
+  children: ReactNode
+  className?: string
+}
+
+const velocitySpring = { stiffness: 90, damping: 28, mass: 0.6 }
+
+export function MarqueeMotion({ children, className }: MarqueeMotionProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const animations = useRef<Animation[]>([])
+  const reducedMotion = useReducedMotion()
+  const inView = useInView(ref, { margin: '200px 0px' })
+  const { scrollY } = useScroll()
+  const velocity = useSpring(useVelocity(scrollY), velocitySpring)
+  const active = inView && !reducedMotion
+
+  useEffect(() => {
+    animations.current = ref.current?.getAnimations({ subtree: true }) ?? []
+  }, [])
+
+  useEffect(() => {
+    for (const animation of animations.current) {
+      if (active) {
+        animation.play()
+      } else {
+        animation.pause()
+      }
+    }
+  }, [active])
+
+  useMotionValueEvent(velocity, 'change', (latest) => {
+    if (!active) {
+      return
+    }
+
+    const rate = marqueePlaybackRate(latest)
+
+    for (const animation of animations.current) {
+      animation.updatePlaybackRate(rate)
+    }
+  })
+
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  )
+}

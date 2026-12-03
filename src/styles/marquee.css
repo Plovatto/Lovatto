@@ -1,0 +1,23 @@
+@keyframes marquee-slide {
+  to {
+    transform: translate3d(calc(-100% / var(--marquee-copies, 3)), 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-slide var(--marquee-duration, 60s) linear infinite;
+}
+
+.marquee-track[data-direction='reverse'] {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    will-change: auto;
+  }
+}

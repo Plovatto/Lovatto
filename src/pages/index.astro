@@ -1,5 +1,6 @@
 ---
 import Hero from '@/components/hero/Hero.astro'
+import Marquee from '@/components/marquee/Marquee.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
 const sections = [
@@ -16,6 +17,7 @@ const sections = [
 >
   <main id="main">
     <Hero />
+    <Marquee />
     {sections.map(({ id, title }) => (
       <section id={id} class="flex min-h-[70svh] items-center py-24">
         <div class="page-container">
