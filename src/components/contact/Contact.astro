@@ -1,0 +1,35 @@
+---
+import ContactChannels from '@/components/contact/ContactChannels.astro'
+import ContactMap from '@/components/contact/ContactMap.astro'
+import { QuoteForm } from '@/components/contact/QuoteForm'
+---
+
+<section
+  id="contato"
+  aria-labelledby="contato-title"
+  class="page-container pt-16 pb-24 lg:pt-24 lg:pb-32"
+>
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-[72px]">
+    <div class="flex min-w-0 flex-col gap-7">
+      <p class="text-[13px] font-bold tracking-[0.14em] text-brand uppercase">Contato</p>
+      <h2
+        id="contato-title"
+        class="text-[40px] leading-[1.04] font-extrabold tracking-[-0.04em] text-ink sm:text-[54px]"
+      >
+        Vamos{' '}
+        <span class="font-serif text-[48px] font-normal tracking-[-0.01em] text-brand italic sm:text-[64px]">
+          conversar
+        </span>{' '}
+        sobre o seu seguro?
+      </h2>
+      <p class="text-[17px] leading-[1.6] text-graphite">
+        Mande uma mensagem, ligue ou passe aqui no escritório. Vai ser um prazer te atender.
+      </p>
+      <ContactChannels />
+      <ContactMap />
+    </div>
+    <div class="min-w-0 lg:pt-12">
+      <QuoteForm client:visible />
+    </div>
+  </div>
+</section>

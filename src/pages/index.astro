@@ -1,13 +1,12 @@
 ---
 import ClaimsBanner from '@/components/claims/ClaimsBanner.astro'
+import Contact from '@/components/contact/Contact.astro'
 import Hero from '@/components/hero/Hero.astro'
 import InsuranceLines from '@/components/insurance/InsuranceLines.astro'
 import Marquee from '@/components/marquee/Marquee.astro'
 import HowItWorks from '@/components/sections/HowItWorks.astro'
 import WhyLovatto from '@/components/sections/WhyLovatto.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
-
-const sections = [{ id: 'contato', title: 'Vamos conversar sobre o seu seguro?' }]
 ---
 
 <BaseLayout
@@ -21,14 +20,6 @@ const sections = [{ id: 'contato', title: 'Vamos conversar sobre o seu seguro?' 
     <HowItWorks />
     <WhyLovatto />
     <ClaimsBanner />
-    {sections.map(({ id, title }) => (
-      <section id={id} class="flex min-h-[70svh] items-center py-24">
-        <div class="page-container">
-          <h2 class="max-w-2xl text-4xl leading-tight font-extrabold tracking-tight lg:text-5xl">
-            {title}
-          </h2>
-        </div>
-      </section>
-    ))}
+    <Contact />
   </main>
 </BaseLayout>
