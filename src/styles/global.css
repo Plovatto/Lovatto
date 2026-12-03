@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+@theme {
+  --color-brand: #d7282f;
+  --color-coral: #ff6b5c;
+  --color-ink: #18161a;
+  --color-graphite: #6e6c72;
+  --color-stone: #e6e0d9;
+  --color-sand: #ebddcb;
+  --color-cream: #f8f4ef;
+  --color-blush: #fceae8;
+
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+}
