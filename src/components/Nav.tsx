@@ -5,13 +5,12 @@ import { buttonArrowClasses, buttonClasses } from '@/components/button-styles'
 import { useFocusTrap } from '@/components/hooks/useFocusTrap'
 import { Icon } from '@/components/icons/Icon'
 import { easeOutExpo } from '@/components/motion/easing'
+import { loadMaxFeatures } from '@/components/motion/loadFeatures'
 import { contact } from '@/data/contact'
 import { navCta, navLinks, sectionId } from '@/data/navigation'
 import { type NavScrollState, hasScrolledPast, resolveNavVisibility } from '@/lib/scroll'
 import { resolveActiveSection } from '@/lib/scrollspy'
 import { startScrolling, stopScrolling } from '@/lib/smooth-scroll'
-
-const loadFeatures = () => import('@/components/motion/domMax').then((module) => module.default)
 
 const sheetListVariants: Variants = {
   hidden: {},
@@ -143,7 +142,7 @@ export default function Nav({ logo }: NavProps) {
   const highlightedId = hoveredId ?? activeId
 
   return (
-    <LazyMotion features={loadFeatures} strict>
+    <LazyMotion features={loadMaxFeatures} strict>
       <MotionConfig reducedMotion="user">
         <div ref={rootRef}>
           <m.header
@@ -161,7 +160,7 @@ export default function Nav({ logo }: NavProps) {
               animate={{ opacity: solid || menuOpen ? 1 : 0 }}
               transition={{ duration: 0.3 }}
             />
-            <div className="page-container relative flex h-(--nav-height) items-center justify-between gap-6">
+            <div className="relative page-container flex h-(--nav-height) items-center justify-between gap-6">
               <a
                 href="/"
                 aria-label="Lovatto Corretora de Seguros, página inicial"
