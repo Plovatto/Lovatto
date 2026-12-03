@@ -1,0 +1,201 @@
+---
+import Icon from '@/components/icons/Icon.astro'
+import { contact } from '@/data/contact'
+
+const WIDTH = 608
+const HEIGHT = 200
+const SPACING = 18
+const OFFSET = 11.2
+const PIN = { x: 304, y: 100 }
+
+const columns = Math.floor((WIDTH - OFFSET) / SPACING) + 1
+const rows = Math.floor((HEIGHT - OFFSET) / SPACING) + 1
+
+const dots = Array.from({ length: columns * rows }, (_, index) => {
+  const x = OFFSET + (index % columns) * SPACING
+  const y = OFFSET + Math.floor(index / columns) * SPACING
+  const distance = Math.hypot(x - PIN.x, y - PIN.y)
+
+  return { x, y, delay: Math.round(distance * 3) }
+})
+
+const streets = [
+  { d: 'M-20 150C152 120 273.6 140 364.8 90C456 40 547.2 40 628 60', width: 10 },
+  { d: 'M231.04 -20C255.36 60 304 120 279.68 220', width: 6 },
+]
+
+const route = 'M24 186C110 176 160 150 214 132S286 112 304 100'
+const radars = [90, 60, 34]
+---
+
+<div data-contact-map class="map relative h-[200px] overflow-hidden rounded-[20px] bg-sand">
+  <svg
+    viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+    preserveAspectRatio="xMidYMid slice"
+    class="absolute inset-0 size-full"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g fill="#18161a" fill-opacity="0.12">
+      {dots.map(({ x, y, delay }) => (
+        <circle class="dot" cx={x} cy={y} r="1.2" style={`--delay:${delay}ms`} />
+      ))}
+    </g>
+    <g fill="none" stroke="white" stroke-opacity="0.85" stroke-linecap="round">
+      {streets.map(({ d, width }, index) => (
+        <path
+          class="street"
+          d={d}
+          stroke-width={width}
+          pathLength="1"
+          style={`--delay:${400 + index * 350}ms`}
+        />
+      ))}
+    </g>
+    <g fill="#d7282f" fill-opacity="0.06" stroke="#d7282f" stroke-opacity="0.28">
+      {radars.map((radius, index) => (
+        <circle
+          class="radar"
+          cx={PIN.x}
+          cy={PIN.y}
+          r={radius}
+          style={`--delay:${1300 + index * 450}ms`}
+        />
+      ))}
+    </g>
+    <mask id="route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}>
+      <path
+        class="route-reveal"
+        d={route}
+        fill="none"
+        stroke="white"
+        stroke-width="8"
+        stroke-linecap="round"
+        pathLength="1"
+      ></path>
+    </mask>
+    <path
+      d={route}
+      fill="none"
+      stroke="#d7282f"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-dasharray="6 7"
+      mask="url(#route-reveal)"
+    ></path>
+  </svg>
+  <span class="pin absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-ink py-2.5 pr-3.5 pl-2.5 whitespace-nowrap text-white">
+    <span class="flex rounded-full bg-brand p-1.5">
+      <Icon name="mapPin" class="size-3.5" />
+    </span>
+    <span class="text-[13px] font-semibold">Lovatto · Canela/RS</span>
+  </span>
+  <a
+    href={contact.address.directionsUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="absolute top-3.5 right-3.5 rounded-full bg-white px-3 py-[7px] text-xs font-semibold text-ink transition-colors duration-300 ease-out-quart hover:bg-blush hover:text-brand-deep"
+  >
+    Como chegar ↗
+  </a>
+</div>
+
+<style>
+  .dot,
+  .radar {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .map:not([data-play]) :is(.dot, .street, .radar, .route-reveal, .pin) {
+      animation-play-state: paused;
+    }
+
+    .dot {
+      animation: dot-in 0.6s cubic-bezier(0.25, 1, 0.5, 1) var(--delay) both;
+    }
+
+    .street {
+      stroke-dasharray: 1;
+      animation: draw 1.2s cubic-bezier(0.83, 0, 0.17, 1) var(--delay) both;
+    }
+
+    .route-reveal {
+      stroke-dasharray: 1;
+      animation: draw 1.4s cubic-bezier(0.83, 0, 0.17, 1) 900ms both;
+    }
+
+    .radar {
+      animation: radar 3.2s cubic-bezier(0.25, 1, 0.5, 1) var(--delay) infinite backwards;
+    }
+
+    .pin {
+      animation: pin-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.1s both;
+    }
+  }
+
+  @keyframes dot-in {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes radar {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+
+    30% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+  }
+
+  @keyframes pin-pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+</style>
+
+<script>
+  import { inView } from 'motion'
+
+  document.querySelectorAll<HTMLElement>('[data-contact-map]').forEach((map) => {
+    inView(
+      map,
+      () => {
+        map.dataset.play = 'true'
+      },
+      { amount: 0.4 },
+    )
+  })
+</script>
