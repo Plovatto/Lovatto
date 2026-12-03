@@ -3,6 +3,7 @@ import Logo from '@/components/Logo.astro'
 import Nav from '@/components/Nav'
 import WhatsAppFab from '@/components/WhatsAppFab'
 import { contact } from '@/data/contact'
+import { buildInsuranceAgencyJsonLd, serializeJsonLd } from '@/lib/structured-data'
 import '@/styles/global.css'
 
 interface Props {
@@ -13,6 +14,9 @@ interface Props {
 const { title, description } = Astro.props
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
+const structuredData = serializeJsonLd(
+  buildInsuranceAgencyJsonLd(contact, new URL('/', Astro.site).href),
+)
 ---
 
 <!doctype html>
@@ -34,6 +38,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <script type="application/ld+json" set:html={structuredData} />
     <title>{title}</title>
   </head>
   <body>
