@@ -2,6 +2,7 @@
 import Logo from '@/components/Logo.astro'
 import Nav from '@/components/Nav'
 import WhatsAppFab from '@/components/WhatsAppFab'
+import { contact } from '@/data/contact'
 import '@/styles/global.css'
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
 ---
 
 <!doctype html>
@@ -21,6 +24,16 @@ const { title, description } = Astro.props
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#18161a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={contact.companyName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <title>{title}</title>
   </head>
   <body>
