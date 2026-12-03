@@ -1,4 +1,6 @@
 ---
+import Logo from '@/components/Logo.astro'
+import Nav from '@/components/Nav'
 import '@/styles/global.css'
 
 interface Props {
@@ -21,6 +23,9 @@ const { title, description } = Astro.props
     <title>{title}</title>
   </head>
   <body>
+    <Nav client:load>
+      <Logo slot="logo" variant="negative" class="h-10 lg:h-12" />
+    </Nav>
     <slot />
     <script>
       import { initSmoothScroll } from '@/lib/smooth-scroll'
