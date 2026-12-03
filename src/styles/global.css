@@ -58,6 +58,20 @@
     @apply bg-cream font-sans text-ink antialiased;
   }
 
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped,
+  .scroll-locked {
+    overflow: clip;
+  }
+
   ::selection {
     @apply bg-blush text-ink;
   }

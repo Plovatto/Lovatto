@@ -22,5 +22,10 @@ const { title, description } = Astro.props
   </head>
   <body>
     <slot />
+    <script>
+      import { initSmoothScroll } from '@/lib/smooth-scroll'
+
+      initSmoothScroll()
+    </script>
   </body>
 </html>
