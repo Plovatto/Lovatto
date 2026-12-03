@@ -1,4 +1,5 @@
 import {
+  AnimatePresence,
   LazyMotion,
   MotionConfig,
   type PanInfo,
@@ -25,6 +26,7 @@ import {
 
 import { DeckControls } from '@/components/hero/DeckControls'
 import { PolicyCard, type PolicyGlare, policyTones } from '@/components/hero/PolicyCard'
+import { ProtectedStamp } from '@/components/hero/ProtectedStamp'
 import { RotatingSeal } from '@/components/hero/RotatingSeal'
 import { Icon } from '@/components/icons/Icon'
 import { contact } from '@/data/contact'
@@ -125,7 +127,11 @@ export default function HeroDeck() {
   const stageBox = useRef<Box | null>(null)
   const inView = useInView(regionRef, { amount: 0.3 })
   const reducedMotion = useReducedMotion()
-  const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false)
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
   const documentHidden = useSyncExternalStore(
     subscribeToVisibility,
     () => document.hidden,
@@ -229,6 +235,7 @@ export default function HeroDeck() {
   }
 
   const current = insurances[deck.active]
+  const impactDelay = deck.arrivals === 0 ? 1.5 : deck.direction === -1 ? 0.8 : 0.38
 
   return (
     <LazyMotion features={domMax} strict>
@@ -242,21 +249,50 @@ export default function HeroDeck() {
           onFocus={() => setFocused(true)}
           onBlur={handleBlur}
         >
-          <div className="relative h-[410px] w-full sm:h-[560px] lg:h-[504px] xl:h-[630px] min-[1400px]:h-[700px]">
+          <div className="relative h-[410px] w-full min-[1400px]:h-[700px] sm:h-[560px] lg:h-[504px] xl:h-[630px]">
             <div
-              className="absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] sm:scale-[0.8] lg:scale-[0.72] xl:scale-90 min-[1400px]:scale-100"
+              className="absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] min-[1400px]:scale-100 sm:scale-[0.8] lg:scale-[0.72] xl:scale-90"
               onPointerEnter={handlePointerEnter}
               onPointerMove={handlePointerMove}
               onPointerLeave={handlePointerLeave}
             >
               <m.div className="absolute inset-0 transform-3d" style={{ rotateX, rotateY }}>
-                <div id={slidesId} className="absolute inset-0">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[340px] left-[286px] -translate-z-[60px]"
+                >
+                  {(prefersReduced ? [] : [0, 1]).map((ring) => (
+                    <m.span
+                      key={`ring-${ring}-${deck.arrivals}`}
+                      className="absolute top-1/2 left-1/2 -mt-[260px] -ml-[260px] size-[520px] rounded-full border-2 border-brand/70 shadow-[0_0_60px_rgba(215,40,47,0.35),inset_0_0_60px_rgba(215,40,47,0.25)]"
+                      initial={{ opacity: 0, scale: 0.5 }}
+                      animate={{ opacity: [0, 0.8, 0], scale: [0.5, 1.25] }}
+                      transition={{
+                        delay: impactDelay + ring * 0.18,
+                        duration: 1.3,
+                        ease: 'easeOut',
+                      }}
+                    />
+                  ))}
+                </div>
+                <m.div
+                  id={slidesId}
+                  className="absolute inset-0"
+                  initial={false}
+                  animate={deck.arrivals % 2 === 0 ? 'even' : 'odd'}
+                  variants={{
+                    even: { x: [0, -7, 6, -4, 2, 0] },
+                    odd: { x: [0, -7, 6, -4, 2, 0] },
+                  }}
+                  transition={{ delay: impactDelay + 0.12, duration: 0.45 }}
+                >
                   {insurances.map((insurance, index) => {
                     const depth = deckDepth(index, deck.active, total)
                     const isFront = depth === 0
                     const motion = prefersReduced
                       ? 'shift'
                       : cardMotion(depth, total, deck.direction)
+                    const stamped = isFront || (deck.direction === 1 && depth === total - 1)
                     const tone = policyTones[index % policyTones.length] ?? 'cream'
 
                     return (
@@ -264,7 +300,9 @@ export default function HeroDeck() {
                         key={insurance.slug}
                         role={isFront ? 'group' : undefined}
                         aria-roledescription={isFront ? 'slide' : undefined}
-                        aria-label={isFront ? `${index + 1} de ${total}: ${insurance.name}` : undefined}
+                        aria-label={
+                          isFront ? `${index + 1} de ${total}: ${insurance.name}` : undefined
+                        }
                         aria-hidden={isFront ? undefined : true}
                         className={`absolute top-[162px] left-[131px] ${isFront ? 'cursor-grab touch-pan-y active:cursor-grabbing' : 'pointer-events-none'}`}
                         initial={false}
@@ -282,12 +320,23 @@ export default function HeroDeck() {
                             insurance={insurance}
                             tone={tone}
                             glare={isFront ? glare : undefined}
-                          />
+                          >
+                            <AnimatePresence>
+                              {stamped ? (
+                                <ProtectedStamp
+                                  key="stamp"
+                                  tone={tone}
+                                  delay={isFront ? impactDelay : 0}
+                                  splatter={!prefersReduced}
+                                />
+                              ) : undefined}
+                            </AnimatePresence>
+                          </PolicyCard>
                         </div>
                       </m.div>
                     )
                   })}
-                </div>
+                </m.div>
                 <div className="absolute top-[442px] left-[51px] translate-z-[70px]">
                   <div className="hero-pop" style={cssVariable('--delay', '1000ms')}>
                     <RotatingSeal href="#contato" />
