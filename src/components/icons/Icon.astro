@@ -5,9 +5,10 @@ interface Props {
   name: IconName
   class?: string
   label?: string
+  draw?: boolean
 }
 
-const { name, class: className, label } = Astro.props
+const { name, class: className, label, draw = false } = Astro.props
 const { size, strokeWidth, paths } = icons[name]
 ---
 
@@ -27,6 +28,6 @@ const { size, strokeWidth, paths } = icons[name]
   focusable="false"
 >
   {paths.map((d) => (
-    <path d={d} />
+    <path d={d} pathLength={draw ? 1 : undefined} />
   ))}
 </svg>
