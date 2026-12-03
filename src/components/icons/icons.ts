@@ -140,6 +140,29 @@ export const icons = {
     strokeWidth: 2,
     paths: ['M6 6L18 18', 'M18 6L6 18'],
   },
+  arrowDownRight: {
+    size: 30,
+    strokeWidth: 2.75,
+    paths: ['M8.75 8.75L21.25 21.25', 'M21.25 8.75V21.25H8.75'],
+  },
+  pause: {
+    size: 18,
+    strokeWidth: 2,
+    paths: ['M6.75 4.5V13.5', 'M11.25 4.5V13.5'],
+  },
+  play: {
+    size: 18,
+    strokeWidth: 2,
+    paths: ['M6 4.5L13.5 9L6 13.5V4.5Z'],
+  },
+  shield: {
+    size: 24,
+    strokeWidth: 1.75,
+    paths: [
+      'M12 21.5C12 21.5 20 17.5 20 11.5V5L12 2.5L4 5V11.5C4 17.5 12 21.5 12 21.5Z',
+      'M8.75 12L11 14.25L15.5 9.75',
+    ],
+  },
 } satisfies Record<string, IconDefinition>
 
 export type IconName = keyof typeof icons

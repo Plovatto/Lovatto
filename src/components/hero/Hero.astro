@@ -1,5 +1,6 @@
 ---
 import Button from '@/components/Button.astro'
+import HeroDeck from '@/components/hero/HeroDeck'
 import Icon from '@/components/icons/Icon.astro'
 import { contact } from '@/data/contact'
 import { insurances } from '@/data/insurances'
@@ -26,25 +27,19 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
 >
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
     <div class="hero-grid absolute top-0 left-1/2 h-[960px] w-[1440px] -translate-x-1/2">
-      {
-        gridColumns.map((index) => (
-          <span class="hero-grid-line hero-grid-col" style={`--i: ${index}; left: ${index * 96}px`} />
-        ))
-      }
-      {
-        gridRows.map((index) => (
-          <span class="hero-grid-line hero-grid-row" style={`--i: ${index}; top: ${index * 96}px`} />
-        ))
-      }
+      {gridColumns.map((index) => (
+        <span class="hero-grid-line hero-grid-col" style={`--i: ${index}; left: ${index * 96}px`} />
+      ))}
+      {gridRows.map((index) => (
+        <span class="hero-grid-line hero-grid-row" style={`--i: ${index}; top: ${index * 96}px`} />
+      ))}
     </div>
     <span class="hero-glow hero-glow-main hero-loop"></span>
     <span class="hero-glow hero-glow-warm hero-loop"></span>
     <span class="hero-glow hero-glow-sand hero-loop"></span>
   </div>
 
-  <div
-    class="page-container grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] lg:gap-10"
-  >
+  <div class="page-container grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] lg:gap-10">
     <div class="flex max-w-[700px] flex-col items-start gap-7 lg:gap-8">
       <p
         class="hero-enter inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/7 py-[7px] pr-4 pl-2 text-sm font-medium"
@@ -59,14 +54,17 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
         class="text-[clamp(2.5rem,12.4vw,4.5rem)] leading-[0.96] font-extrabold tracking-[-0.05em] lg:text-[clamp(3.5rem,5.7vw,5.125rem)]"
       >
         <span class="hero-line-mask">
-          <span class="hero-line" style="--delay: 140ms">Cuidamos de tudo{' '}</span>
+          <span class="hero-line" style="--delay: 140ms">
+            Cuidamos de tudo{' '}
+          </span>
         </span>
         <span class="hero-line-mask">
           <span class="hero-line" style="--delay: 250ms">
-            que é <span class="relative inline-block font-serif text-[1.22em] font-normal tracking-[-0.01em] italic">
-              <span class="bg-linear-to-r from-coral to-brand bg-clip-text pr-[0.06em] text-transparent"
-                >importante</span
-              >
+            que é{' '}
+            <span class="relative inline-block font-serif text-[1.22em] font-normal tracking-[-0.01em] italic">
+              <span class="bg-linear-to-r from-coral to-brand bg-clip-text pr-[0.06em] text-transparent">
+                importante
+              </span>
               <svg
                 aria-hidden="true"
                 viewBox="0 0 420 24"
@@ -84,13 +82,16 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
                   pathLength="1"
                   stroke="url(#hero-pen-ink)"
                   stroke-width="5"
-                  stroke-linecap="round"></path>
+                  stroke-linecap="round"
+                ></path>
               </svg>
             </span>{' '}
           </span>
         </span>
         <span class="hero-line-mask">
-          <span class="hero-line" style="--delay: 360ms">para você.</span>
+          <span class="hero-line" style="--delay: 360ms">
+            para você.
+          </span>
         </span>
       </h1>
 
@@ -103,7 +104,9 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
       </p>
 
       <div class="hero-enter flex flex-wrap items-center gap-3" style="--delay: 640ms">
-        <Button href="#contato" arrow>Fazer cotação grátis</Button>
+        <Button href="#contato" arrow>
+          Fazer cotação grátis
+        </Button>
         <Button
           variant="glass"
           href={whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage)}
@@ -119,32 +122,31 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
         class="hero-enter flex flex-wrap items-center gap-x-8 gap-y-5 pt-3"
         style="--delay: 760ms"
       >
-        {
-          stats.map((stat, index) => (
-            <div
-              class:list={[
-                'relative flex flex-col-reverse gap-0.5',
-                index > 0 &&
-                  'sm:before:absolute sm:before:top-1/2 sm:before:-left-4 sm:before:h-10 sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-white/14',
-              ]}
-            >
-              <dt class="text-[13px] text-white/55">{stat.label}</dt>
-              <dd class="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
-                <span
-                  data-count-to={stat.value}
-                  class="inline-block text-right"
-                  style={`min-width: ${String(stat.value).length}ch`}
-                >
-                  {stat.value}
-                </span>
-                {stat.suffix}
-              </dd>
-            </div>
-          ))
-        }
+        {stats.map((stat, index) => (
+          <div
+            class:list={[
+              'relative flex flex-col-reverse gap-0.5',
+              index > 0 &&
+                'sm:before:absolute sm:before:top-1/2 sm:before:-left-4 sm:before:h-10 sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-white/14',
+            ]}
+          >
+            <dt class="text-[13px] text-white/55">{stat.label}</dt>
+            <dd class="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
+              <span
+                data-count-to={stat.value}
+                class="inline-block text-right"
+                style={`min-width: ${String(stat.value).length}ch`}
+              >
+                {stat.value}
+              </span>
+              {stat.suffix}
+            </dd>
+          </div>
+        ))}
       </dl>
     </div>
 
+    <HeroDeck client:load />
   </div>
 
   <div
@@ -153,9 +155,7 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
     style="--delay: 1100ms"
   >
     <span class="relative h-[34px] w-[22px] rounded-[11px] border-[1.5px] border-white/40">
-      <span
-        class="hero-wheel hero-loop absolute top-[5.5px] left-1/2 -ml-[1.5px] h-[7px] w-[3px] rounded-[2px] bg-white/80"
-      ></span>
+      <span class="hero-wheel hero-loop absolute top-[5.5px] left-1/2 -ml-[1.5px] h-[7px] w-[3px] rounded-[2px] bg-white/80"></span>
     </span>
     <span class="text-xs font-medium tracking-[0.04em] text-white/50">Role para descobrir</span>
   </div>
