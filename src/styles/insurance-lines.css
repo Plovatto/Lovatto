@@ -1,0 +1,376 @@
+@keyframes lines-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 32px, 0) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lines-card-item {
+  --cascade: var(--cascade-1);
+  opacity: 0;
+}
+
+.lines-card-item[data-entered='true'] {
+  animation: lines-enter 0.75s var(--ease-out-expo) both;
+  animation-delay: calc(var(--cascade) * 90ms);
+}
+
+@media (width >= 40rem) {
+  .lines-card-item {
+    --cascade: var(--cascade-2);
+  }
+}
+
+@media (width >= 64rem) {
+  .lines-card-item {
+    --cascade: var(--cascade-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lines-card-item {
+    opacity: 1;
+  }
+
+  .lines-card-item[data-entered='true'] {
+    animation: none;
+  }
+}
+
+.insurance-icon {
+  overflow: visible;
+}
+
+.insurance-icon * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.insurance-icon .ic-wheelie {
+  transform-box: view-box;
+  transform-origin: 6.85px 19.5px;
+}
+
+.insurance-icon .ic-umbrella {
+  transform-origin: 50% 100%;
+}
+
+.insurance-icon
+  :is(.ic-speed, .ic-spoke, .ic-wave, .ic-window, .ic-window-glow, .ic-seam, .ic-sparkle) {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-quart);
+}
+
+.insurance-icon .ic-window-glow {
+  fill: currentColor;
+  stroke: none;
+}
+
+.insurance-icon .ic-window {
+  fill: currentColor;
+}
+
+.insurance-icon .ic-spoke {
+  stroke-width: 1.4;
+}
+
+@keyframes ic-drive {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(2.6px, 0, 0);
+  }
+}
+
+@keyframes ic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ic-speed {
+  0% {
+    opacity: 0;
+    transform: translate3d(2px, 0, 0);
+  }
+
+  35% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-2.5px, 0, 0);
+  }
+}
+
+@keyframes ic-wheelie {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25%,
+  60% {
+    transform: rotate(-16deg);
+  }
+
+  85% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ic-honk {
+  0%,
+  45%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  5%,
+  15%,
+  25%,
+  35% {
+    transform: translate3d(-0.6px, 0.3px, 0) rotate(-1deg);
+  }
+
+  10%,
+  20%,
+  30%,
+  40% {
+    transform: translate3d(0.6px, -0.3px, 0) rotate(1deg);
+  }
+}
+
+@keyframes ic-wave {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  10%,
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ic-glow {
+  from {
+    opacity: 0.12;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes ic-floor {
+  0% {
+    opacity: 0.25;
+    transform: scaleX(0.4);
+  }
+
+  12%,
+  70% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  85%,
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.4);
+  }
+}
+
+@keyframes ic-handle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  30%,
+  55% {
+    transform: translate3d(0, -1.8px, 0);
+  }
+}
+
+@keyframes ic-case {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  30%,
+  55% {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+@keyframes ic-seam {
+  0%,
+  15%,
+  100% {
+    opacity: 0;
+  }
+
+  30%,
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes ic-beat {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+
+  14%,
+  42% {
+    transform: scale(1.16);
+  }
+
+  28% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ic-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+
+  70% {
+    opacity: 0;
+    transform: scale(0.4) rotate(90deg);
+  }
+}
+
+@keyframes ic-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-active='true'] .ic-drive {
+    animation: ic-drive 1.6s ease-in-out infinite;
+  }
+
+  [data-active='true'] .ic-wheel {
+    animation: ic-spin 0.5s linear infinite;
+  }
+
+  [data-active='true'] .ic-spoke {
+    opacity: 1;
+  }
+
+  [data-active='true'] .ic-speed {
+    animation: ic-speed 1.6s ease-out infinite;
+  }
+
+  [data-active='true'] .ic-speed-2 {
+    animation-delay: 0.15s;
+  }
+
+  [data-active='true'] .ic-wheelie {
+    animation: ic-wheelie 1.8s var(--ease-out-quart) infinite;
+  }
+
+  [data-active='true'] .ic-honk {
+    animation: ic-honk 1.5s linear infinite;
+  }
+
+  [data-active='true'] .ic-wave {
+    animation: ic-wave 1.5s ease-out infinite;
+  }
+
+  [data-active='true'] .ic-wave-2 {
+    animation-delay: 0.08s;
+  }
+
+  [data-active='true'] .ic-wave-3 {
+    animation-delay: 0.16s;
+  }
+
+  [data-active='true'] .ic-window {
+    opacity: 1;
+  }
+
+  [data-active='true'] .ic-window-glow {
+    opacity: 0.3;
+    animation: ic-glow 1.4s ease-in-out infinite alternate;
+  }
+
+  [data-active='true'] .ic-floor {
+    animation: ic-floor 2s ease-in-out infinite;
+  }
+
+  [data-active='true'] .ic-floor-2 {
+    animation-delay: 0.18s;
+  }
+
+  [data-active='true'] .ic-floor-3 {
+    animation-delay: 0.36s;
+  }
+
+  [data-active='true'] .ic-floor-4 {
+    animation-delay: 0.54s;
+  }
+
+  [data-active='true'] .ic-handle {
+    animation: ic-handle 1.8s var(--ease-out-quart) infinite;
+  }
+
+  [data-active='true'] .ic-case {
+    animation: ic-case 1.8s var(--ease-out-quart) infinite;
+  }
+
+  [data-active='true'] .ic-seam {
+    animation: ic-seam 1.8s ease-in-out infinite;
+  }
+
+  [data-active='true'] .ic-heart {
+    animation: ic-beat 1.1s ease-in-out infinite;
+  }
+
+  [data-active='true'] .ic-umbrella {
+    animation: ic-sway 1.6s ease-in-out infinite alternate;
+  }
+
+  [data-active='true'] .ic-sparkle {
+    animation: ic-sparkle 1.6s ease-in-out infinite;
+  }
+
+  [data-active='true'] .ic-sparkle-2 {
+    animation-delay: 0.4s;
+  }
+
+  [data-active='true'] .ic-sparkle-3 {
+    animation-delay: 0.8s;
+  }
+}
