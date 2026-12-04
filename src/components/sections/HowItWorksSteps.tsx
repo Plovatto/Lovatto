@@ -33,7 +33,7 @@ function DashedLine({ progress, vertical = false, className }: LineProps) {
   return (
     <svg aria-hidden="true" focusable="false" className={`size-full overflow-visible ${className}`}>
       <defs>
-        <mask id={maskId} maskUnits="userSpaceOnUse" x="-4" y="-4" width="100%" height="100%">
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="-4" y="-4" width="9999" height="9999">
           <m.line {...coords} stroke="white" strokeWidth={6} style={{ pathLength: progress }} />
         </mask>
       </defs>
@@ -67,7 +67,7 @@ function Segment({ progress, index }: SegmentProps) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute top-16 left-[-20px] h-[calc(100%+24px)] w-0.5 md:top-[-36px] md:left-[43px] md:h-0.5 md:w-[calc(100%+24px)]"
+      className="pointer-events-none absolute top-16 left-[-20px] h-[calc(100%+27px)] w-0.5 md:top-[-36px] md:left-[43px] md:h-0.5 md:w-[calc(100%+27px)]"
     >
       <DashedLine progress={local} vertical className="md:hidden" />
       <DashedLine progress={local} className="hidden md:block" />
@@ -113,7 +113,7 @@ export function HowItWorksSteps() {
                   aria-hidden="true"
                   animate={{ scale: on ? 1.5 : 1 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-                  className={`absolute top-[57px] left-[-26px] z-10 size-3.5 rounded-full border-2 transition-colors duration-300 md:top-[-43px] md:left-9 ${
+                  className={`absolute top-[57px] left-[-26px] z-10 size-3.5 rounded-full border-2 transition-colors duration-300 md:top-[-42px] md:left-9 ${
                     on ? 'border-brand bg-brand' : 'border-stone bg-white'
                   }`}
                 />

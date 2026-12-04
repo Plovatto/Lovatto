@@ -41,19 +41,18 @@
 
 ## Visão geral
 
-> [!NOTE]
-> O projeto está em desenvolvimento. Esta primeira etapa prepara as ferramentas, os tokens da marca e o pipeline de entrega; as seções são construídas nas próximas etapas.
-
 A página é uma rolagem única em português, desenhada no Figma em torno de um objeto: a apólice de seguro. No hero, um deck de apólices passa pelos oito ramos e cada uma recebe o carimbo de protegida, e o resto da página segue a mesma história, da escolha do seguro à conversa com a corretora.
 
 ## Funcionalidades
 
-- Hero com um deck animado de apólices que responde ao mouse e ao toque
-- Oito ramos de seguro: auto, moto, caminhão, residencial, condomínio, empresarial, vida e diversos
-- Explicação em três passos de como funciona a cotação
-- Banner do plantão de sinistro e canais de contato
-- Formulário de cotação que abre o WhatsApp com a mensagem pronta
-- Animações que respeitam a preferência de movimento reduzido do sistema
+- Hero com um deck animado de apólices que responde ao mouse e ao toque, terminando no carimbo PROTEGIDO
+- Marquee de fitas cruzadas seguido da grade com os oito ramos de seguro: auto, moto, caminhão, residencial, condomínio, empresarial, vida e diversos
+- Seção "Como funciona" com uma linha do tempo de três passos que se preenche ao rolar a página
+- Seção "Por que a Lovatto" com os motivos para escolher a corretora
+- Banner do plantão de sinistro
+- Seção de contato com o mapa, os canais de contato e um formulário de cotação que abre o WhatsApp com a mensagem pronta
+- Rodapé com links, redes sociais e informações legais
+- Rolagem suave e animações que respeitam a preferência de movimento reduzido do sistema
 
 ## Tecnologias
 
@@ -62,6 +61,7 @@ A página é uma rolagem única em português, desenhada no Figma em torno de um
 | Framework | [Astro](https://astro.build/) com ilhas [React](https://react.dev/)                            |
 | Linguagem | [TypeScript](https://www.typescriptlang.org/)                                                  |
 | Estilo    | [Tailwind CSS](https://tailwindcss.com/)                                                       |
+| Animação  | [Motion](https://motion.dev/) e [Lenis](https://lenis.darkroom.engineering/)                   |
 | Fontes    | Plus Jakarta Sans e Instrument Serif via [Fontsource](https://fontsource.org/)                 |
 | Testes    | [Vitest](https://vitest.dev/) e [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) |
 | Qualidade | [ESLint](https://eslint.org/) e [Prettier](https://prettier.io/)                               |
@@ -114,13 +114,23 @@ Requer [Node.js](https://nodejs.org/) 24 (veja o [`.nvmrc`](.nvmrc)) e npm.
 
 ```text
 src/
+├── components/
+│   ├── claims/             # Banner do plantão de sinistro
+│   ├── contact/            # Mapa, canais de contato e formulário de cotação
+│   ├── hero/               # Hero com o deck de apólices e o carimbo PROTEGIDO
+│   ├── hooks/              # Hooks React compartilhados
+│   ├── icons/              # Sprite de ícones e componentes
+│   ├── insurance/          # Grade e cartões dos ramos de seguro
+│   ├── marquee/            # Faixa de fitas cruzadas
+│   ├── motion/             # Configuração compartilhada do Motion e curvas
+│   └── sections/           # Como funciona e Por que a Lovatto
+├── data/                   # Conteúdo: seguros, passos, contato e navegação
 ├── layouts/
 │   └── BaseLayout.astro    # Estrutura do documento HTML e metadados
 ├── lib/                    # Funções utilitárias e seus testes
 ├── pages/
 │   └── index.astro         # A landing page
-└── styles/
-    └── global.css          # Configuração do Tailwind CSS, tokens da marca e fontes
+└── styles/                 # Configuração do Tailwind CSS, tokens da marca, fontes e estilos das seções
 ```
 
 </details>

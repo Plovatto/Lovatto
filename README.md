@@ -41,19 +41,18 @@
 
 ## Overview
 
-> [!NOTE]
-> The project is in development. This first stage sets up the tooling, the brand tokens and the delivery pipeline; the sections are built in the next stages.
-
 The page is a single scroll in Portuguese, designed in Figma around one object: the insurance policy. A deck of policy cards in the hero shuffles through the eight lines of insurance and gets stamped as protected, and the rest of the page follows the same story, from choosing a policy to talking to the broker.
 
 ## Features
 
-- Hero with an animated deck of policy cards that responds to the mouse and to touch
-- Eight lines of insurance: car, motorcycle, truck, home, condominium, business, life and others
-- Three-step explanation of how a quote works
-- Claims hotline banner and contact channels
-- Quote form that opens WhatsApp with the message already written
-- Motion that respects the reduced motion setting of the system
+- Hero with an animated deck of policy cards that responds to the mouse and to touch, ending in the PROTEGIDO stamp
+- Marquee of crossed tapes followed by the grid of the eight lines of insurance: car, motorcycle, truck, home, condominium, business, life and others
+- "How it works" section with a three-step timeline that fills as you scroll
+- "Why Lovatto" section with the reasons to choose the broker
+- Claims hotline banner
+- Contact section with the map, the contact channels and a quote form that opens WhatsApp with the message already written
+- Footer with links, social networks and legal information
+- Smooth scrolling and motion that respect the reduced motion setting of the system
 
 ## Tech stack
 
@@ -62,6 +61,7 @@ The page is a single scroll in Portuguese, designed in Figma around one object: 
 | Framework | [Astro](https://astro.build/) with [React](https://react.dev/) islands                           |
 | Language  | [TypeScript](https://www.typescriptlang.org/)                                                    |
 | Styling   | [Tailwind CSS](https://tailwindcss.com/)                                                         |
+| Motion    | [Motion](https://motion.dev/) and [Lenis](https://lenis.darkroom.engineering/)                   |
 | Fonts     | Plus Jakarta Sans and Instrument Serif via [Fontsource](https://fontsource.org/)                 |
 | Testing   | [Vitest](https://vitest.dev/) and [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) |
 | Quality   | [ESLint](https://eslint.org/) and [Prettier](https://prettier.io/)                               |
@@ -114,13 +114,23 @@ Requires [Node.js](https://nodejs.org/) 24 (see [`.nvmrc`](.nvmrc)) and npm.
 
 ```text
 src/
+├── components/
+│   ├── claims/             # Claims hotline banner
+│   ├── contact/            # Map, contact channels and quote form
+│   ├── hero/               # Hero with the policy deck and the PROTEGIDO stamp
+│   ├── hooks/              # Shared React hooks
+│   ├── icons/              # Icon sprite and components
+│   ├── insurance/          # Insurance grid and cards
+│   ├── marquee/            # Crossed tapes band
+│   ├── motion/             # Shared Motion setup and easings
+│   └── sections/           # How it works and Why Lovatto
+├── data/                   # Content: insurances, steps, contact and navigation
 ├── layouts/
 │   └── BaseLayout.astro    # HTML document shell and metadata
 ├── lib/                    # Utility functions and their tests
 ├── pages/
 │   └── index.astro         # The landing page
-└── styles/
-    └── global.css          # Tailwind CSS setup, brand tokens and fonts
+└── styles/                 # Tailwind CSS setup, brand tokens, fonts and section styles
 ```
 
 </details>

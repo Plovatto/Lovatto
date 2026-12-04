@@ -105,7 +105,7 @@ export function InsuranceCard({ insurance, index, entered }: InsuranceCardProps)
         onFocus={handleFocus}
         onBlur={() => setActive(false)}
         style={{ rotateX, rotateY }}
-        className="group relative flex h-full min-h-[268px] touch-manipulation flex-col overflow-hidden rounded-3xl border border-stone bg-white px-7 pt-7 pb-[26px] text-ink transition-[background-color,border-color,color,box-shadow] duration-300 ease-out-quart will-change-transform select-none data-[active=true]:border-brand data-[active=true]:bg-brand data-[active=true]:text-white data-[active=true]:shadow-[0_24px_24px_rgba(166,28,36,0.28)]"
+        className="group relative flex h-full min-h-[212px] touch-manipulation flex-col overflow-hidden rounded-2xl border border-stone bg-white px-4 pt-4 pb-4 text-ink transition-[background-color,border-color,color,box-shadow] duration-300 ease-out-quart will-change-transform select-none data-[active=true]:border-brand data-[active=true]:bg-brand data-[active=true]:text-white data-[active=true]:shadow-[0_24px_24px_rgba(166,28,36,0.28)] sm:min-h-[268px] sm:rounded-3xl sm:px-7 sm:pt-7 sm:pb-[26px]"
       >
         <m.span
           aria-hidden="true"
@@ -113,10 +113,10 @@ export function InsuranceCard({ insurance, index, entered }: InsuranceCardProps)
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 ease-out-quart group-data-[active=true]:opacity-100"
         />
         <div className="relative flex items-start justify-between">
-          <div className="flex size-[60px] items-center justify-center rounded-[18px] bg-blush text-brand transition-[background-color,color] duration-300 ease-out-quart group-data-[active=true]:bg-white/16 group-data-[active=true]:text-white">
-            <InsuranceIcon name={icon} className="insurance-icon size-[30px]" />
+          <div className="flex size-11 items-center justify-center rounded-[14px] bg-blush text-brand transition-[background-color,color] duration-300 ease-out-quart group-data-[active=true]:bg-white/16 group-data-[active=true]:text-white sm:size-[60px] sm:rounded-[18px]">
+            <InsuranceIcon name={icon} className="insurance-icon size-6 sm:size-[30px]" />
           </div>
-          <div className="flex size-10 items-center justify-center rounded-full border border-stone text-ink transition-[background-color,border-color,color] duration-300 ease-out-quart group-data-[active=true]:border-white group-data-[active=true]:bg-white group-data-[active=true]:text-brand">
+          <div className="flex size-8 items-center justify-center rounded-full border border-stone text-ink transition-[background-color,border-color,color] duration-300 ease-out-quart group-data-[active=true]:border-white group-data-[active=true]:bg-white group-data-[active=true]:text-brand sm:size-10">
             <Icon
               name="arrow"
               className="size-[18px] -rotate-45 transition-transform duration-500 ease-out-expo group-data-[active=true]:rotate-0"
@@ -124,8 +124,8 @@ export function InsuranceCard({ insurance, index, entered }: InsuranceCardProps)
           </div>
         </div>
         <div className="relative mt-auto">
-          <h3 className="text-2xl font-bold tracking-[-0.02em]">{name}</h3>
-          <p className="mt-2 text-[15px] leading-normal text-graphite transition-colors duration-300 ease-out-quart group-data-[active=true]:text-white/90">
+          <h3 className="text-lg font-bold tracking-[-0.02em] sm:text-2xl">{name}</h3>
+          <p className="mt-1.5 text-[13px] leading-[1.45] text-graphite transition-colors duration-300 ease-out-quart group-data-[active=true]:text-white/90 sm:mt-2 sm:text-[15px] sm:leading-normal">
             {description}
           </p>
         </div>

@@ -13,7 +13,7 @@ export function InsuranceGrid() {
     <LazyMotion features={domAnimation} strict>
       <ul
         ref={ref}
-        className="grid list-none grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6"
+        className="grid list-none grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6"
       >
         {insurances.map((insurance, index) => (
           <InsuranceCard

@@ -63,7 +63,7 @@ export default function WhatsAppFab() {
             rel="noopener noreferrer"
             aria-label={`Fale com a ${contact.brokerFirstName} no WhatsApp (abre em nova aba)`}
             style={{ borderRadius: 9999 }}
-            className={`flex items-center gap-2.5 bg-brand py-3.5 pl-3.5 text-white shadow-[0_14px_30px_-6px_rgba(214,41,46,0.4)] transition-colors duration-300 hover:bg-brand-deep active:scale-[0.97] motion-reduce:active:scale-100 ${
+            className={`flex items-center gap-2.5 bg-brand py-3.5 pl-3.5 text-white shadow-[0_12px_28px_-4px_rgba(24,22,26,0.45),0_0_0_1px_rgba(255,255,255,0.14)] transition-colors duration-300 hover:bg-brand-deep active:scale-[0.97] motion-reduce:active:scale-100 ${
               expanded ? 'pr-5' : 'pr-3.5'
             }`}
           >
