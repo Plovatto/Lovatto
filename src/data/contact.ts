@@ -23,6 +23,11 @@ export const contact = {
     phone: '5554991763919',
   },
   email: 'simone@lovattocorretora.com.br',
+  susep: '[inserir]',
+  social: {
+    facebook: '',
+    instagram: '',
+  },
   address: {
     ...address,
     lines: [
