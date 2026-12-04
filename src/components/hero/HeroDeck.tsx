@@ -249,9 +249,9 @@ export default function HeroDeck() {
           onFocus={() => setFocused(true)}
           onBlur={handleBlur}
         >
-          <div className="relative h-[410px] w-full min-[1400px]:h-[700px] sm:h-[560px] lg:h-[504px] xl:h-[630px]">
+          <div className="relative h-[410px] w-full min-[1400px]:h-[574px] sm:h-[560px] lg:h-[434px] xl:h-[560px]">
             <div
-              className="absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] min-[1400px]:scale-100 sm:scale-[0.8] lg:scale-[0.72] xl:scale-90"
+              className="absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] min-[1400px]:scale-[0.82] sm:scale-[0.8] lg:scale-[0.62] xl:scale-[0.8]"
               onPointerEnter={handlePointerEnter}
               onPointerMove={handlePointerMove}
               onPointerLeave={handlePointerLeave}
