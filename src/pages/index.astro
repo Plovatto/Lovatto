@@ -1,9 +1,10 @@
 ---
 import Hero from '@/components/hero/Hero.astro'
+import InsuranceLines from '@/components/insurance/InsuranceLines.astro'
+import Marquee from '@/components/marquee/Marquee.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
 const sections = [
-  { id: 'seguros', title: 'Proteção sob medida para cada fase da sua vida.' },
   { id: 'como-funciona', title: 'Seu seguro em 3 passos simples.' },
   { id: 'por-que', title: 'Uma corretora de verdade faz toda a diferença.' },
   { id: 'contato', title: 'Vamos conversar sobre o seu seguro?' },
@@ -16,6 +17,8 @@ const sections = [
 >
   <main id="main">
     <Hero />
+    <Marquee />
+    <InsuranceLines />
     {sections.map(({ id, title }) => (
       <section id={id} class="flex min-h-[70svh] items-center py-24">
         <div class="page-container">

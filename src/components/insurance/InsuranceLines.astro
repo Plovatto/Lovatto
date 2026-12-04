@@ -1,0 +1,54 @@
+---
+import Icon from '@/components/icons/Icon.astro'
+import { InsuranceGrid } from '@/components/insurance/InsuranceGrid'
+import { contact } from '@/data/contact'
+import { whatsappUrl } from '@/lib/whatsapp'
+
+const whatsappHref = whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage)
+const accentClasses = 'font-serif text-[1.18em] font-normal tracking-[-0.01em] text-brand italic'
+---
+
+<section id="seguros" aria-labelledby="seguros-title" class="bg-cream py-20 lg:py-[120px]">
+  <noscript>
+    <style is:inline>
+      .lines-card-item {
+        opacity: 1 !important;
+      }
+    </style>
+  </noscript>
+  <div class="page-container">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <div class="flex max-w-[680px] flex-col gap-4">
+        <p class="text-[13px] font-bold tracking-[0.14em] text-brand">NOSSOS SEGUROS</p>
+        <h2
+          id="seguros-title"
+          class="text-[2.25rem] leading-[1.04] font-extrabold tracking-[-0.04em] sm:text-5xl lg:text-[56px]"
+        >
+          Proteção sob medida para <span class={accentClasses}>cada fase</span> da sua vida.
+        </h2>
+      </div>
+      <p class="max-w-[380px] text-[17px] leading-[1.6] text-graphite">
+        Escolha uma opção, preencha os dados e em breve enviaremos um estudo personalizado para a
+        sua necessidade.
+      </p>
+    </div>
+    <div class="mt-10 lg:mt-14">
+      <InsuranceGrid client:visible />
+    </div>
+    <p class="mt-10 text-[15px] text-graphite">
+      Não encontrou o que procura?
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group ml-1 inline-flex items-center gap-1.5 font-bold text-brand"
+      >
+        Fale com a gente
+        <Icon
+          name="arrow"
+          class="size-4 transition-transform duration-300 ease-out-quart group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0"
+        />
+      </a>
+    </p>
+  </div>
+</section>
