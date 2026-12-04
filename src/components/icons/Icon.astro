@@ -1,0 +1,32 @@
+---
+import { type IconName, icons } from '@/components/icons/icons'
+
+interface Props {
+  name: IconName
+  class?: string
+  label?: string
+}
+
+const { name, class: className, label } = Astro.props
+const { size, strokeWidth, paths } = icons[name]
+---
+
+<svg
+  viewBox={`0 0 ${size} ${size}`}
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {paths.map((d) => (
+    <path d={d} />
+  ))}
+</svg>

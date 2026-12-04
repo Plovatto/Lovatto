@@ -4,6 +4,7 @@
 
 @theme {
   --color-brand: #d7282f;
+  --color-brand-deep: #a51d24;
   --color-coral: #ff6b5c;
   --color-ink: #18161a;
   --color-graphite: #6e6c72;
@@ -20,13 +21,63 @@
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 }
 
+@utility page-container {
+  --page-gutter: 1.25rem;
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--page-gutter));
+  padding-inline: var(--page-gutter);
+
+  @media (width >= 40rem) {
+    --page-gutter: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    --page-gutter: 3rem;
+  }
+}
+
 @layer base {
+  :root {
+    --nav-height: 4.5rem;
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --nav-height: 5.5rem;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    scroll-padding-top: var(--nav-height);
   }
 
   body {
     @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-blush text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
