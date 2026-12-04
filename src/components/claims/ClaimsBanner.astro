@@ -1,0 +1,67 @@
+---
+import { ClaimsCall } from '@/components/claims/ClaimsCall'
+
+const rings = [
+  { size: 220, delay: 0 },
+  { size: 420, delay: 0.8 },
+  { size: 640, delay: 1.6 },
+]
+---
+
+<section id="sinistro" aria-labelledby="sinistro-title" class="page-container pb-12">
+  <div class="relative flex flex-col gap-8 overflow-hidden rounded-[28px] bg-[linear-gradient(154deg,#db2b33_0%,#991a21_74%)] px-6 py-10 sm:rounded-[36px] sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-16 lg:py-14">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 right-[8%] size-0 max-lg:top-[18%] max-lg:right-[-60px]"
+    >
+      {rings.map(({ size, delay }) => (
+        <span
+          class="siren-ring absolute rounded-full border border-white/25"
+          style={`width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;animation-delay:${delay}s`}
+        />
+      ))}
+    </div>
+    <div class="relative flex flex-col gap-3 text-white">
+      <h2
+        id="sinistro-title"
+        class="text-[30px] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[44px]"
+      >
+        Aconteceu um imprevisto?
+      </h2>
+      <p class="max-w-[34ch] text-base sm:text-lg">
+        Respira. Nosso plantão de sinistro te orienta em cada passo.
+      </p>
+    </div>
+    <div class="relative">
+      <ClaimsCall client:visible />
+    </div>
+  </div>
+</section>
+
+<style>
+  .siren-ring {
+    animation: siren 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  @keyframes siren {
+    0% {
+      opacity: 0.7;
+      transform: scale(0.45);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .siren-ring {
+      animation: none;
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+  }
+</style>
