@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
 ### Added
 
 - Astro project with React islands, TypeScript, Tailwind CSS and the brand tokens from the Figma file
@@ -19,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Contact section with the map, the contact channels and a quote form with a custom insurance select that opens WhatsApp
 - Footer with links, social networks and legal information
 - Floating WhatsApp button, smooth scrolling with Lenis and Motion animations that respect reduced motion
+- Social preview image for shared links
 
 ### Fixed
 
@@ -27,4 +30,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - "How it works" line now reaches the last step node
 - Tighter marquee band, compact two-column insurance cards on mobile and an insurance select with the same height as the inputs
 
-[Unreleased]: https://github.com/Plovatto/LovattoCorretora/commits/main
+[Unreleased]: https://github.com/Plovatto/LovattoCorretora/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Plovatto/LovattoCorretora/releases/tag/v1.0.0
