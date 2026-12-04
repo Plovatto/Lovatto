@@ -1,12 +1,35 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
+
+const sections = [
+  { id: 'seguros', title: 'Proteção sob medida para cada fase da sua vida.' },
+  { id: 'como-funciona', title: 'Seu seguro em 3 passos simples.' },
+  { id: 'por-que', title: 'Uma corretora de verdade faz toda a diferença.' },
+  { id: 'contato', title: 'Vamos conversar sobre o seu seguro?' },
+]
 ---
 
 <BaseLayout
   title="Lovatto Corretora de Seguros · Canela/RS"
   description="Comparamos as principais seguradoras e montamos um estudo personalizado para você pagar o justo pelo seguro certo, com atendimento humano em Canela e na Serra Gaúcha."
 >
-  <main>
-    <h1>Lovatto Corretora de Seguros</h1>
+  <main id="main">
+    <section class="flex min-h-svh items-center bg-ink pt-(--nav-height) text-white">
+      <div class="page-container">
+        <h1 class="max-w-3xl text-5xl leading-[1.05] font-extrabold tracking-tight lg:text-7xl">
+          Cuidamos de tudo que é <em class="font-serif font-normal text-coral">importante</em> para
+          você.
+        </h1>
+      </div>
+    </section>
+    {sections.map(({ id, title }) => (
+      <section id={id} class="flex min-h-[70svh] items-center py-24">
+        <div class="page-container">
+          <h2 class="max-w-2xl text-4xl leading-tight font-extrabold tracking-tight lg:text-5xl">
+            {title}
+          </h2>
+        </div>
+      </section>
+    ))}
   </main>
 </BaseLayout>

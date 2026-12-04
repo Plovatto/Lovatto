@@ -1,4 +1,7 @@
 ---
+import Logo from '@/components/Logo.astro'
+import Nav from '@/components/Nav'
+import WhatsAppFab from '@/components/WhatsAppFab'
 import '@/styles/global.css'
 
 interface Props {
@@ -21,6 +24,15 @@ const { title, description } = Astro.props
     <title>{title}</title>
   </head>
   <body>
+    <Nav client:load>
+      <Logo slot="logo" variant="negative" class="h-10 lg:h-12" />
+    </Nav>
     <slot />
+    <WhatsAppFab client:idle />
+    <script>
+      import { initSmoothScroll } from '@/lib/smooth-scroll'
+
+      initSmoothScroll()
+    </script>
   </body>
 </html>
