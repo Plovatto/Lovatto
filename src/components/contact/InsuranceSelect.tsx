@@ -197,7 +197,7 @@ export function InsuranceSelect({
           onClick={() => (open ? setOpen(false) : openList())}
           onKeyDown={handleKeyDown}
           onBlur={onBlur}
-          className={`${controlClasses} flex min-h-[58px] cursor-pointer items-center justify-between gap-2 text-left ${open ? 'border-brand shadow-[0_0_0_4px_rgba(214,41,46,0.12)]' : ''}`}
+          className={`${controlClasses} flex cursor-pointer items-center justify-between gap-2 text-left ${open ? 'border-brand shadow-[0_0_0_4px_rgba(214,41,46,0.12)]' : ''}`}
         >
           <span className="flex min-w-0 items-center gap-2">
             {selected && <Icon name={selected.icon} className="size-5 shrink-0 text-brand" />}
