@@ -96,9 +96,12 @@ const columns: FooterColumn[] = [
         )}
       </div>
 
-      <div class="grid gap-10 sm:grid-cols-2 lg:flex lg:gap-[4.5rem]">
+      <div class="grid gap-10 sm:grid-cols-2 lg:flex lg:gap-12 xl:gap-[4.5rem]">
         {columns.map(({ title, links }) => (
-          <nav aria-label={title} class="flex flex-col gap-3.5">
+          <nav
+            aria-label={title}
+            class="flex flex-col gap-3.5 lg:last:min-w-[17.5rem] xl:last:whitespace-nowrap"
+          >
             <h2 class="text-[0.8125rem] font-bold tracking-[0.1em] uppercase">{title}</h2>
             <ul class="flex flex-col gap-3.5 text-[0.9375rem]">
               {links.map(({ label, href, external }) => (
