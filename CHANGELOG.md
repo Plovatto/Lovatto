@@ -12,5 +12,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - ESLint, Prettier and Vitest setup, with tests for the WhatsApp link builder
 - CI, pull request title check, Lighthouse audit, GitHub Pages deployment, OpenSSF Scorecard and Dependabot
 - Repository documentation and community files
+- Hero with an animated deck of policy cards, the PROTEGIDO stamp and animated trust stats
+- Marquee of crossed tapes and the grid of the eight lines of insurance with pointer tilt and spotlight
+- "How it works" timeline that fills as you scroll and the "Why Lovatto" section with comparison bars
+- Claims hotline banner
+- Contact section with the map, the contact channels and a quote form with a custom insurance select that opens WhatsApp
+- Footer with links, social networks and legal information
+- Floating WhatsApp button, smooth scrolling with Lenis and Motion animations that respect reduced motion
+
+### Fixed
+
+- Hero title now renders in three lines on desktop
+- Footer contact column width and spacing, and footer padding so the WhatsApp button no longer covers the legal line
+- "How it works" line now reaches the last step node
+- Tighter marquee band, compact two-column insurance cards on mobile and an insurance select with the same height as the inputs
 
 [Unreleased]: https://github.com/Plovatto/LovattoCorretora/commits/main
