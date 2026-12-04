@@ -1,0 +1,33 @@
+---
+import Button from '@/components/Button.astro'
+import { HowItWorksSteps } from '@/components/sections/HowItWorksSteps'
+import {
+  eyebrowClasses,
+  sectionTitleClasses,
+  serifAccentClasses,
+} from '@/components/sections/section-styles'
+---
+
+<section
+  id="como-funciona"
+  aria-labelledby="como-funciona-title"
+  class="bg-white py-20 lg:py-[120px]"
+>
+  <div class="page-container flex flex-col items-center gap-14 lg:gap-[88px]">
+    <div class="flex flex-col items-center gap-4 text-center">
+      <p class={eyebrowClasses}>Como funciona</p>
+      <h2
+        id="como-funciona-title"
+        class:list={[sectionTitleClasses, 'text-[clamp(2.25rem,5vw,3.5rem)]']}
+      >
+        Seu seguro em <span class={serifAccentClasses}>3 passos</span> simples.
+      </h2>
+    </div>
+    <div class="w-full pt-10 md:pt-12">
+      <HowItWorksSteps client:visible />
+    </div>
+    <Button href="#contato" arrow>
+      Começar minha cotação
+    </Button>
+  </div>
+</section>
