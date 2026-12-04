@@ -7,7 +7,7 @@ const copies = 3
 
 const tapes = [
   {
-    placement: 'top-[205px] rotate-[2.4deg] sm:top-[255px] lg:top-[285px]',
+    placement: 'top-[205px] rotate-[2.4deg] sm:top-[196px]',
     tape: 'border border-stone bg-white py-4 text-ink sm:py-[22px]',
     word: 'text-[22px] font-extrabold tracking-[-0.02em] sm:text-[26px] lg:text-[30px]',
     star: 'text-brand',
@@ -16,7 +16,7 @@ const tapes = [
     decorative: false,
   },
   {
-    placement: 'top-[110px] -rotate-[2.6deg] sm:top-[135px] lg:top-[150px]',
+    placement: 'top-[110px] -rotate-[2.6deg] sm:top-[100px]',
     tape: 'bg-brand py-3 text-white sm:py-[22px]',
     word: 'font-serif text-[32px] italic tracking-[-0.01em] sm:text-[40px] lg:text-[46px]',
     star: 'text-white',
@@ -28,7 +28,7 @@ const tapes = [
 ---
 
 <section aria-label="Linhas de seguro" class="relative overflow-hidden bg-cream">
-  <MarqueeMotion client:visible className="relative h-[300px] sm:h-[380px] lg:h-[432px]">
+  <MarqueeMotion client:visible className="relative h-[300px]">
     {tapes.map(({ placement, tape, word, star, duration, direction, decorative }) => (
       <div
         class:list={['absolute left-[-30%] w-[160%] -translate-y-1/2', placement]}
