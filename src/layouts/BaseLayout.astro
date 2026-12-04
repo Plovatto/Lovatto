@@ -14,6 +14,9 @@ interface Props {
 const { title, description } = Astro.props
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
+const socialImageUrl = new URL('/og-image.jpg', Astro.site).href
+const socialImageAlt =
+  'Lovatto Corretora de Seguros: Cuidamos de tudo que é importante para você. Apólice de seguro auto com o carimbo protegido.'
 const structuredData = serializeJsonLd(
   buildInsuranceAgencyJsonLd(contact, new URL('/', Astro.site).href),
 )
@@ -35,9 +38,16 @@ const structuredData = serializeJsonLd(
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
     <script type="application/ld+json" set:html={structuredData} />
     <title>{title}</title>
   </head>
