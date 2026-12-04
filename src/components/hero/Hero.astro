@@ -23,7 +23,7 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
 <section
   data-hero
   aria-labelledby="hero-title"
-  class="hero relative isolate overflow-hidden bg-ink pt-[calc(var(--nav-height)+2.5rem)] pb-16 text-white lg:pt-[calc(var(--nav-height)+4.5rem)] lg:pb-28"
+  class="hero relative isolate overflow-hidden bg-ink pt-[calc(var(--nav-height)+1.5rem)] pb-16 text-white lg:pt-[calc(var(--nav-height)+4.5rem)] lg:pb-28"
 >
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
     <div class="hero-grid absolute top-0 left-1/2 h-[960px] w-[1440px] -translate-x-1/2">
@@ -40,7 +40,7 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
   </div>
 
   <div class="page-container grid items-center gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-10">
-    <div class="flex max-w-[700px] flex-col items-start gap-7 lg:gap-8">
+    <div class="flex max-w-[700px] flex-col items-start gap-5 lg:gap-8">
       <p
         class="hero-enter inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/7 py-[7px] pr-4 pl-2 text-sm font-medium"
         style="--delay: 60ms"
@@ -96,7 +96,7 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
       </h1>
 
       <p
-        class="hero-enter max-w-[540px] text-[17px] leading-[1.58] text-white/70 sm:text-[19px]"
+        class="hero-enter max-w-[540px] text-base leading-[1.55] text-white/70 sm:text-[19px] sm:leading-[1.58]"
         style="--delay: 520ms"
       >
         Comparamos as principais seguradoras e montamos um estudo personalizado para você pagar o
@@ -119,7 +119,7 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
       </div>
 
       <dl
-        class="hero-enter flex flex-wrap items-center gap-x-8 gap-y-5 pt-3"
+        class="hero-enter grid grid-cols-3 gap-x-3 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8 sm:gap-y-5 sm:pt-3"
         style="--delay: 760ms"
       >
         {stats.map((stat, index) => (
@@ -130,8 +130,8 @@ const gridRows = Array.from({ length: 11 }, (_, index) => index)
                 'sm:before:absolute sm:before:top-1/2 sm:before:-left-4 sm:before:h-10 sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-white/14',
             ]}
           >
-            <dt class="text-[13px] text-white/55">{stat.label}</dt>
-            <dd class="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
+            <dt class="text-xs leading-snug text-white/55 sm:text-[13px]">{stat.label}</dt>
+            <dd class="text-2xl leading-none font-extrabold tracking-[-0.03em] tabular-nums sm:text-[30px]">
               <span
                 data-count-to={stat.value}
                 class="inline-block text-right"
