@@ -45,12 +45,10 @@ const classes = [
 
 <Tag {...tagProps} aria-label={ariaLabel} class:list={classes}>
   <slot />
-  {
-    arrow && (
-      <Icon
-        name="arrow"
-        class="size-[18px] shrink-0 transition-transform duration-300 ease-out-quart group-hover:translate-x-1.5 motion-reduce:group-hover:translate-x-0"
-      />
-    )
-  }
+  {arrow && (
+    <Icon
+      name="arrow"
+      class="size-[18px] shrink-0 transition-transform duration-300 ease-out-quart group-hover:translate-x-1.5 motion-reduce:group-hover:translate-x-0"
+    />
+  )}
 </Tag>
