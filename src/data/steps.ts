@@ -1,29 +1,44 @@
+export interface StepField {
+  label: string
+  value: string
+}
+
 export interface Step {
   number: string
-  badge: string
   title: string
   description: string
+  stamp: string
+  fields: readonly StepField[]
 }
 
 export const steps: readonly Step[] = [
   {
     number: '01',
-    badge: 'Passo 1',
     title: 'Escolha o seguro',
     description:
       'Auto, casa, vida, empresa e muito mais. Selecione a proteção que faz sentido para você.',
+    stamp: 'Escolhido',
+    fields: [{ label: 'Ramo', value: 'Auto' }],
   },
   {
     number: '02',
-    badge: 'Passo 2',
     title: 'Conte um pouco sobre você',
     description: 'Preencha um formulário rápido, sem compromisso. Se preferir, chame no WhatsApp.',
+    stamp: 'Preenchido',
+    fields: [
+      { label: 'Nome', value: 'Seu nome' },
+      { label: 'WhatsApp', value: '(54) 9 ····-····' },
+    ],
   },
   {
     number: '03',
-    badge: 'Pronto!',
     title: 'Receba seu estudo',
     description:
       'Comparamos as seguradoras e enviamos uma proposta personalizada, explicada sem letras miúdas.',
+    stamp: 'Aprovado',
+    fields: [
+      { label: 'Proposta', value: 'Personalizada' },
+      { label: 'Letras miúdas', value: 'Nenhuma' },
+    ],
   },
 ]

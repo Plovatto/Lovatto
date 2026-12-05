@@ -8,6 +8,10 @@ export type PolicyTone = 'red' | 'ink' | 'cream'
 
 export const policyTones: readonly PolicyTone[] = ['red', 'ink', 'cream']
 
+export function policyToneFor(index: number): PolicyTone {
+  return policyTones[index % policyTones.length] ?? 'cream'
+}
+
 interface ToneClasses {
   card: string
   mark: string
@@ -23,17 +27,21 @@ const toneClasses: Record<PolicyTone, ToneClasses> = {
     divider: 'bg-white/18',
   },
   ink: {
-    card: 'bg-[#2a262d] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]',
+    card: 'bg-[#2a262d] text-white ring-1 ring-white/12 ring-inset',
     mark: 'bg-brand text-white',
     iconWrap: 'bg-white/8',
     divider: 'bg-white/18',
   },
   cream: {
-    card: 'bg-cream text-ink',
+    card: 'bg-paper text-ink ring-1 ring-ink/10 ring-inset',
     mark: 'bg-brand text-white',
     iconWrap: 'bg-brand/10',
     divider: 'bg-ink/18',
   },
+}
+
+export function policyToneSurface(tone: PolicyTone): string {
+  return toneClasses[tone].card
 }
 
 export interface PolicyGlare {
@@ -55,10 +63,11 @@ export function PolicyCard({ insurance, tone, glare, children }: PolicyCardProps
 
   return (
     <div
-      className={`relative flex h-[420px] w-[310px] flex-col justify-between overflow-hidden rounded-[30px] p-[30px] shadow-[0_40px_70px_-20px_rgba(0,0,0,0.45)] ${classes.card}`}
+      data-policy-card
+      className={`relative flex h-[420px] w-[310px] flex-col justify-between overflow-hidden rounded-2xl p-[30px] shadow-[0_32px_60px_-24px_rgba(24,22,26,0.38)] ${classes.card}`}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold tracking-[0.24em] opacity-70">SEGURO</span>
+        <span className="font-mono text-[11px] tracking-[0.2em] opacity-70">SEGURO</span>
         <span
           className={`rounded-[4px] px-[7px] pt-0.5 pb-1 text-lg leading-none font-extralight tracking-[-0.04em] ${classes.mark}`}
         >

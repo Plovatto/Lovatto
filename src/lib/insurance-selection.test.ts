@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   insuranceFromLocation,
   insuranceSelectionHref,
+  lastInsuranceSelection,
+  resolveInsuranceSelection,
   resolveInsuranceSlug,
+  selectInsurance,
 } from '@/lib/insurance-selection'
 
 describe('insuranceSelectionHref', () => {
@@ -24,6 +27,69 @@ describe('resolveInsuranceSlug', () => {
     expect(resolveInsuranceSlug('barco')).toBeUndefined()
     expect(resolveInsuranceSlug(42)).toBeUndefined()
     expect(resolveInsuranceSlug(null)).toBeUndefined()
+  })
+})
+
+describe('resolveInsuranceSelection', () => {
+  it('accepts a bare slug', () => {
+    expect(resolveInsuranceSelection('auto')).toEqual({ slug: 'auto' })
+  })
+
+  it('accepts a slug with a message', () => {
+    expect(resolveInsuranceSelection({ slug: 'vida', message: 'Olá' })).toEqual({
+      slug: 'vida',
+      message: 'Olá',
+    })
+  })
+
+  it('drops a message that is not text', () => {
+    expect(resolveInsuranceSelection({ slug: 'moto', message: 42 })).toEqual({ slug: 'moto' })
+  })
+
+  it('keeps only the text values of the extra answers', () => {
+    expect(
+      resolveInsuranceSelection({ slug: 'auto', extras: { use: 'Trabalho', young: 1 } }),
+    ).toEqual({ slug: 'auto', extras: { use: 'Trabalho' } })
+  })
+
+  it('drops extra answers that are empty or malformed', () => {
+    expect(resolveInsuranceSelection({ slug: 'auto', extras: { young: 1 } })).toEqual({
+      slug: 'auto',
+    })
+    expect(resolveInsuranceSelection({ slug: 'auto', extras: 'Trabalho' })).toEqual({
+      slug: 'auto',
+    })
+  })
+
+  it('rejects unknown slugs and malformed details', () => {
+    expect(resolveInsuranceSelection({ slug: 'barco', message: 'Olá' })).toBeUndefined()
+    expect(resolveInsuranceSelection({ message: 'Olá' })).toBeUndefined()
+    expect(resolveInsuranceSelection('barco')).toBeUndefined()
+    expect(resolveInsuranceSelection(null)).toBeUndefined()
+  })
+})
+
+describe('selectInsurance', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('updates the url, announces and remembers the selection with its details', () => {
+    const replaceState = vi.fn()
+    const dispatchEvent = vi.fn()
+
+    vi.stubGlobal('history', { state: null, replaceState })
+    vi.stubGlobal('window', { location: { pathname: '/', search: '' }, dispatchEvent })
+
+    selectInsurance('vida', { message: 'Olá', extras: { age: '31 a 45' } })
+
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/?seguro=vida')
+    expect(dispatchEvent).toHaveBeenCalledOnce()
+    expect(lastInsuranceSelection()).toEqual({
+      slug: 'vida',
+      message: 'Olá',
+      extras: { age: '31 a 45' },
+    })
   })
 })
 

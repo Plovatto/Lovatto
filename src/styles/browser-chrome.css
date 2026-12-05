@@ -1,0 +1,73 @@
+:root {
+  accent-color: var(--color-brand);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 35%, var(--color-cream)) var(--color-cream);
+}
+
+input,
+textarea,
+select,
+[contenteditable] {
+  caret-color: var(--color-brand);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  border: 2px solid var(--color-cream);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-brand);
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none;
+}
+
+.cursor-imprint {
+  mix-blend-mode: multiply;
+}
+
+html[data-theme='dark'] .cursor-imprint {
+  mix-blend-mode: normal;
+}
+
+.cursor-glow {
+  mix-blend-mode: multiply;
+}
+
+html[data-theme='dark'] .cursor-glow {
+  mix-blend-mode: screen;
+}
+
+html.has-custom-cursor
+  :is(
+    textarea,
+    [contenteditable=''],
+    [contenteditable='true'],
+    input:not(
+      [type='button'],
+      [type='submit'],
+      [type='reset'],
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='file'],
+      [type='color'],
+      [type='image']
+    )
+  ) {
+  cursor: text;
+}

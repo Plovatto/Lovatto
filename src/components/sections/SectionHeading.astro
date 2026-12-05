@@ -1,0 +1,50 @@
+---
+import {
+  clauseGridClasses,
+  sectionIntroClasses,
+  sectionTitleClasses,
+} from '@/components/sections/section-styles'
+
+interface Props {
+  clause: string
+  id: string
+  class?: string
+}
+
+const { clause, id, class: className } = Astro.props
+const hasIntro = Astro.slots.has('intro')
+const title = await Astro.slots.render('default')
+const words = title.trim().split(/\s+/)
+---
+
+<header class:list={[clauseGridClasses, className]}>
+  <span data-motion="rule" aria-hidden="true" class="col-span-2 mb-6 h-px bg-ink/20 lg:mb-8"></span>
+  <span
+    data-motion="type"
+    style="--i: 1"
+    aria-hidden="true"
+    class="pt-[0.6em] font-mono text-xs tracking-[0.06em] text-accent tabular-nums lg:text-[13px]"
+  >
+    § {clause}
+  </span>
+  <div class="flex flex-col gap-5 lg:gap-6">
+    <h2 id={id} class={sectionTitleClasses}>
+      {words.map((word, index) => (
+        <>
+          <span class="word-mask">
+            <span data-motion="word" style={`--i: ${index + 1}`} set:html={word} />
+          </span>{' '}
+        </>
+      ))}
+    </h2>
+    {hasIntro ? (
+      <p
+        data-motion="rise"
+        style={`--i: ${Math.min(words.length, 4) + 2}`}
+        class={sectionIntroClasses}
+      >
+        <slot name="intro" />
+      </p>
+    ) : undefined}
+  </div>
+</header>

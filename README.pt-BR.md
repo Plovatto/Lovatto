@@ -135,6 +135,22 @@ src/
 
 </details>
 
+## E-mails de cotação
+
+O formulário de cotação envia um e-mail por meio de um web app do Google Apps Script, que roda na conta Google da corretora (sem servidor e sem senha de app). Depois de enviar, a pessoa também pode continuar pelo WhatsApp. Se o script não estiver configurado ou falhar, o formulário mantém os dados e oferece o envio pelo WhatsApp.
+
+1. Acesse [script.google.com](https://script.google.com) e crie um novo projeto.
+2. Cole nele o conteúdo de [`apps-script/quote-mail.gs`](apps-script/quote-mail.gs).
+3. Em **Configurações do projeto > Propriedades do script**, adicione `RECIPIENT_EMAIL` com o endereço que recebe as cotações.
+4. Clique em **Implantar > Nova implantação**, escolha **App da Web**, defina **Executar como: Eu** e **Quem pode acessar: Qualquer pessoa**, implante e autorize o script.
+5. Copie a URL do app da Web (termina em `/exec`).
+6. No desenvolvimento local, copie [`.env.example`](.env.example) para `.env` e defina `PUBLIC_QUOTE_ENDPOINT` com essa URL.
+7. No deploy, crie uma variável de repositório do GitHub chamada `PUBLIC_QUOTE_ENDPOINT` (**Settings > Secrets and variables > Actions > Variables**) com a mesma URL.
+
+Depois de editar o script, crie uma nova versão da implantação (**Implantar > Gerenciar implantações > Editar > Nova versão**) para que a URL `/exec` rode o código novo. Abrir a URL no navegador retorna `{"ok":true}` como teste de saúde.
+
+Contas Google pessoais podem enviar cerca de 100 destinatários de e-mail por dia com o `MailApp` (1.500 no Google Workspace), segundo a página de [cotas do Apps Script](https://developers.google.com/apps-script/guides/services/quotas). Confira nessa página os limites atuais.
+
 ## Deploy
 
 <details>

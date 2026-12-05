@@ -1,0 +1,25 @@
+---
+import { policyToneFor, policyToneSurface } from '@/components/hero/PolicyCard'
+import Logo from '@/components/Logo.astro'
+import { introCardIndex } from '@/lib/intro'
+import './intro.css'
+
+const cardSurface = policyToneSurface(policyToneFor(introCardIndex))
+---
+
+<div class="intro" aria-hidden="true" data-intro-overlay>
+  <div class="intro-sheet bg-cream"></div>
+  <div class:list={['intro-card', cardSurface]}>
+    <span class="intro-card-flat"></span>
+  </div>
+  <div class="intro-logo">
+    <Logo parts="wordmark" class="intro-word w-full" />
+    <Logo parts="mark" class="intro-mark absolute inset-0 w-full" />
+  </div>
+</div>
+
+<script>
+  import { playIntro } from '@/components/intro/intro-sequence'
+
+  playIntro()
+</script>

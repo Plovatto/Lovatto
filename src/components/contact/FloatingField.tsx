@@ -1,7 +1,11 @@
 import type { ChangeEvent, HTMLInputTypeAttribute } from 'react'
 
 import { FieldError } from '@/components/contact/FieldError'
-import { controlClasses, peerLabelClasses } from '@/components/contact/field-styles'
+import {
+  controlClasses,
+  peerFocusLineClasses,
+  peerLabelClasses,
+} from '@/components/contact/field-styles'
 
 interface FloatingFieldProps {
   id: string
@@ -13,8 +17,9 @@ interface FloatingFieldProps {
   type?: HTMLInputTypeAttribute
   inputMode?: 'text' | 'numeric' | 'tel'
   autoComplete?: string
-  maxLength?: number
+  maxLength?: number | undefined
   multiline?: boolean
+  hint?: string | undefined
 }
 
 export function FloatingField({
@@ -29,19 +34,20 @@ export function FloatingField({
   autoComplete,
   maxLength,
   multiline = false,
+  hint,
 }: FloatingFieldProps) {
   const errorId = `${id}-error`
 
   const shared = {
     id,
     value,
-    placeholder: ' ',
+    placeholder: hint ?? ' ',
     autoComplete,
     maxLength,
     onBlur,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': error ? errorId : undefined,
-    className: `peer ${controlClasses}`,
+    className: `peer block ${controlClasses}`,
   }
 
   return (
@@ -50,8 +56,8 @@ export function FloatingField({
         {multiline ? (
           <textarea
             {...shared}
-            rows={4}
-            className={`${shared.className} min-h-[132px] resize-y`}
+            rows={2}
+            className={`${shared.className} resize-y`}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
               onValueChange(event.target.value)
             }
@@ -67,6 +73,7 @@ export function FloatingField({
         <label htmlFor={id} className={peerLabelClasses}>
           {label}
         </label>
+        <span aria-hidden="true" className={peerFocusLineClasses} />
       </div>
       <FieldError id={errorId} message={error} />
     </div>

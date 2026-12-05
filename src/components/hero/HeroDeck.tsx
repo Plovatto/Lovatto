@@ -6,6 +6,7 @@ import {
   type TargetAndTransition,
   type Transition,
   domMax,
+  animate,
   m,
   useInView,
   useMotionValue,
@@ -15,21 +16,18 @@ import {
 } from 'motion/react'
 import {
   type FocusEvent,
+  type KeyboardEvent,
   type PointerEvent,
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
 
-import { DeckControls } from '@/components/hero/DeckControls'
-import { PolicyCard, type PolicyGlare, policyTones } from '@/components/hero/PolicyCard'
+import { PolicyCard, type PolicyGlare, policyToneFor } from '@/components/hero/PolicyCard'
 import { ProtectedStamp } from '@/components/hero/ProtectedStamp'
-import { RotatingSeal } from '@/components/hero/RotatingSeal'
-import { Icon } from '@/components/icons/Icon'
-import { contact } from '@/data/contact'
+import { useIntroState } from '@/components/hooks/useIntroState'
 import { insurances } from '@/data/insurances'
 import { cssVariable } from '@/lib/css-variable'
 import {
@@ -40,9 +38,14 @@ import {
   swipeDirection,
   wrapIndex,
 } from '@/lib/deck'
+import { introCardIndex } from '@/lib/intro'
 import { type Box, pointerRatio } from '@/lib/pointer'
 
-const cycleSeconds = 4
+const cycleSeconds = 4.5
+const firstImpactSeconds = 1.62
+const introImpactSeconds = 0.2
+const idleMilliseconds = 1800
+const stageWidth = 560
 const total = insurances.length
 
 const slots = [
@@ -55,22 +58,25 @@ const hiddenSlot = { x: -40, y: -70, rotate: -8, opacity: 0 }
 
 const shiftTransition: Transition = {
   type: 'spring',
-  stiffness: 210,
-  damping: 24,
-  mass: 0.9,
+  stiffness: 120,
+  damping: 22,
+  mass: 1,
   opacity: { duration: 0.35 },
   zIndex: { duration: 0 },
 }
 
 const flightTimes = [0, 0.45, 1]
 const flightTransition: Transition = {
-  duration: 0.95,
+  duration: 1.25,
   times: flightTimes,
-  ease: ['easeOut', [0.16, 1, 0.3, 1]],
-  zIndex: { duration: 0.95, times: [0, 0.44, 0.45, 1], ease: 'linear' },
+  ease: ['easeInOut', [0.22, 1, 0.36, 1]],
+  zIndex: { duration: 1.25, times: [0, 0.44, 0.45, 1], ease: 'linear' },
 }
 
 const tiltSpring = { stiffness: 160, damping: 18, mass: 0.6 }
+
+const dragRelease = { bounceStiffness: 520, bounceDamping: 34 }
+const dragSettle: Transition = { type: 'spring', duration: 0.45, bounce: 0.2 }
 
 const enterFrontZ = [0, 0, total + 1, total]
 
@@ -80,9 +86,9 @@ function cardTarget(depth: number, motion: CardMotion): TargetAndTransition {
 
   if (motion === 'exit-back') {
     return {
-      x: [null, -330, slot.x],
+      x: [null, -250, slot.x],
       y: [null, 34, slot.y],
-      rotate: [null, -22, slot.rotate],
+      rotate: [null, -14, slot.rotate],
       opacity: [null, 1, slot.opacity],
       zIndex: [total + 1, total + 1, zIndex, zIndex],
       transition: flightTransition,
@@ -91,9 +97,9 @@ function cardTarget(depth: number, motion: CardMotion): TargetAndTransition {
 
   if (motion === 'enter-front') {
     return {
-      x: [null, -330, slot.x],
+      x: [null, -250, slot.x],
       y: [null, 34, slot.y],
-      rotate: [null, -18, slot.rotate],
+      rotate: [null, -12, slot.rotate],
       opacity: [null, 1, slot.opacity],
       zIndex: enterFrontZ,
       transition: flightTransition,
@@ -119,10 +125,16 @@ interface DeckState {
   arrivals: number
 }
 
-type Playback = 'auto' | 'paused' | 'playing'
+function isOverFrontCard(event: PointerEvent<HTMLDivElement>): boolean {
+  return event.target instanceof Element && event.target.closest('[data-deck-front]') !== null
+}
+
+const deckKeys: Partial<Record<string, DeckDirection>> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+}
 
 export default function HeroDeck() {
-  const slidesId = useId()
   const regionRef = useRef<HTMLDivElement>(null)
   const stageBox = useRef<Box | null>(null)
   const inView = useInView(regionRef, { amount: 0.3 })
@@ -138,15 +150,49 @@ export default function HeroDeck() {
     () => false,
   )
   const prefersReduced = hydrated && reducedMotion === true
+  const intro = useIntroState()
+  const introPending = intro === 'pending'
 
-  const [deck, setDeck] = useState<DeckState>({ active: 0, direction: 0, arrivals: 0 })
-  const [playback, setPlayback] = useState<Playback>('auto')
-  const [hovered, setHovered] = useState(false)
+  const [deck, setDeck] = useState<DeckState>({
+    active: introCardIndex,
+    direction: 0,
+    arrivals: 0,
+  })
+  const [idle, setIdle] = useState(true)
   const [focused, setFocused] = useState(false)
+  const idleRef = useRef(true)
+  const idleTimer = useRef<number | undefined>(undefined)
+  const stageScale = useRef(1)
+  const dragging = useRef(false)
 
-  const autoplay = playback === 'playing' || (playback === 'auto' && hydrated && !prefersReduced)
-  const focusPaused = focused && playback === 'auto'
-  const rotating = autoplay && inView && !documentHidden && !hovered && !focusPaused
+  const autoplay = hydrated && !prefersReduced
+  const rotating = autoplay && inView && !documentHidden && idle && !focused && !introPending
+
+  const markActive = useCallback(() => {
+    if (idleRef.current) {
+      idleRef.current = false
+      setIdle(false)
+    }
+
+    window.clearTimeout(idleTimer.current)
+    idleTimer.current = window.setTimeout(() => {
+      idleRef.current = true
+      setIdle(true)
+    }, idleMilliseconds)
+  }, [])
+
+  useEffect(() => () => window.clearTimeout(idleTimer.current), [])
+
+  const dragOffset = useMotionValue(0)
+  const dragTilt = useTransform(dragOffset, [-280, 0, 280], [-9, 0, 9])
+
+  const toStagePoint = useCallback(
+    (point: { x: number; y: number }) => ({
+      x: point.x / stageScale.current,
+      y: point.y / stageScale.current,
+    }),
+    [],
+  )
 
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
@@ -195,11 +241,26 @@ export default function HeroDeck() {
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
 
     stageBox.current = { left, top, width, height }
-    setHovered(true)
+  }
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    stageScale.current = event.currentTarget.getBoundingClientRect().width / stageWidth || 1
+
+    if (isOverFrontCard(event)) {
+      markActive()
+    }
   }
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse' || prefersReduced || !stageBox.current) {
+    if (event.pointerType !== 'mouse') {
+      return
+    }
+
+    if (isOverFrontCard(event)) {
+      markActive()
+    }
+
+    if (prefersReduced || dragging.current || !stageBox.current) {
       return
     }
 
@@ -216,8 +277,13 @@ export default function HeroDeck() {
     }
 
     stageBox.current = null
-    setHovered(false)
     resetTilt()
+  }
+
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.target.matches(':focus-visible')) {
+      setFocused(true)
+    }
   }
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
@@ -226,33 +292,55 @@ export default function HeroDeck() {
     }
   }
 
-  const handleDragEnd = (_event: unknown, info: PanInfo) => {
-    go(swipeDirection(info.offset.x, info.velocity.x))
+  const handleDragStart = () => {
+    dragging.current = true
+    resetTilt()
+    markActive()
   }
 
-  const togglePlayback = () => {
-    setPlayback(autoplay ? 'paused' : 'playing')
+  const handleDrag = (_event: unknown, info: PanInfo) => {
+    dragOffset.set(info.offset.x)
+    markActive()
+  }
+
+  const handleDragEnd = (_event: unknown, info: PanInfo) => {
+    dragging.current = false
+    animate(dragOffset, 0, { ...dragSettle, velocity: info.velocity.x })
+    go(swipeDirection(info.offset.x, info.velocity.x))
+    markActive()
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const direction = deckKeys[event.key]
+
+    if (direction) {
+      event.preventDefault()
+      go(direction)
+    }
   }
 
   const current = insurances[deck.active]
-  const impactDelay = deck.arrivals === 0 ? 1.5 : deck.direction === -1 ? 0.8 : 0.38
+  const firstImpact = intro === 'none' ? firstImpactSeconds : introImpactSeconds
+  const impactDelay = deck.arrivals === 0 ? firstImpact : deck.direction === -1 ? 0.8 : 0.38
+  const impacting = !prefersReduced && !introPending
 
   return (
     <LazyMotion features={domMax} strict>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="user" transformPagePoint={toStagePoint}>
         <div
           ref={regionRef}
           role="region"
           aria-roledescription="carrossel"
           aria-label="Seguros da Lovatto"
           className="relative flex flex-col items-center gap-4"
-          onFocus={() => setFocused(true)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
         >
           <div className="relative h-[410px] w-full min-[1400px]:h-[574px] sm:h-[560px] lg:h-[434px] xl:h-[560px]">
             <div
               className="absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] min-[1400px]:scale-[0.82] sm:scale-[0.8] lg:scale-[0.62] xl:scale-[0.8]"
               onPointerEnter={handlePointerEnter}
+              onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerLeave={handlePointerLeave}
             >
@@ -261,10 +349,10 @@ export default function HeroDeck() {
                   aria-hidden="true"
                   className="pointer-events-none absolute top-[340px] left-[286px] -translate-z-[60px]"
                 >
-                  {(prefersReduced ? [] : [0, 1]).map((ring) => (
+                  {(impacting ? [0] : []).map((ring) => (
                     <m.span
                       key={`ring-${ring}-${deck.arrivals}`}
-                      className="absolute top-1/2 left-1/2 -mt-[260px] -ml-[260px] size-[520px] rounded-full border-2 border-brand/70 shadow-[0_0_60px_rgba(215,40,47,0.35),inset_0_0_60px_rgba(215,40,47,0.25)]"
+                      className="absolute top-1/2 left-1/2 -mt-[260px] -ml-[260px] size-[520px] rounded-full border-2 border-brand/45"
                       initial={{ opacity: 0, scale: 0.5 }}
                       animate={{ opacity: [0, 0.8, 0], scale: [0.5, 1.25] }}
                       transition={{
@@ -275,17 +363,7 @@ export default function HeroDeck() {
                     />
                   ))}
                 </div>
-                <m.div
-                  id={slidesId}
-                  className="absolute inset-0"
-                  initial={false}
-                  animate={deck.arrivals % 2 === 0 ? 'even' : 'odd'}
-                  variants={{
-                    even: { x: [0, -7, 6, -4, 2, 0] },
-                    odd: { x: [0, -7, 6, -4, 2, 0] },
-                  }}
-                  transition={{ delay: impactDelay + 0.12, duration: 0.45 }}
-                >
+                <div className="absolute inset-0">
                   {insurances.map((insurance, index) => {
                     const depth = deckDepth(index, deck.active, total)
                     const isFront = depth === 0
@@ -293,7 +371,7 @@ export default function HeroDeck() {
                       ? 'shift'
                       : cardMotion(depth, total, deck.direction)
                     const stamped = isFront || (deck.direction === 1 && depth === total - 1)
-                    const tone = policyTones[index % policyTones.length] ?? 'cream'
+                    const tone = policyToneFor(index)
 
                     return (
                       <m.div
@@ -301,79 +379,58 @@ export default function HeroDeck() {
                         role={isFront ? 'group' : undefined}
                         aria-roledescription={isFront ? 'slide' : undefined}
                         aria-label={
-                          isFront ? `${index + 1} de ${total}: ${insurance.name}` : undefined
+                          isFront
+                            ? `${index + 1} de ${total}: ${insurance.name}. Use as setas para trocar.`
+                            : undefined
                         }
                         aria-hidden={isFront ? undefined : true}
+                        tabIndex={isFront ? 0 : undefined}
+                        onKeyDown={isFront ? handleKeyDown : undefined}
                         className={`absolute top-[162px] left-[131px] ${isFront ? 'cursor-grab touch-pan-y active:cursor-grabbing' : 'pointer-events-none'}`}
                         initial={false}
                         animate={cardTarget(depth, motion)}
+                        data-cursor={isFront ? 'drag' : undefined}
+                        data-deck-front={isFront ? '' : undefined}
                         drag={isFront ? 'x' : false}
                         dragConstraints={{ left: 0, right: 0 }}
-                        dragElastic={0.6}
+                        dragElastic={1}
+                        dragTransition={dragRelease}
+                        whileDrag={{ scale: 1.03 }}
+                        onDragStart={handleDragStart}
+                        onDrag={handleDrag}
                         onDragEnd={handleDragEnd}
                       >
                         <div
                           className="hero-card-drop"
                           style={cssVariable('--i', Math.max(0, 2 - index))}
+                          data-intro-card={index === introCardIndex ? '' : undefined}
                         >
-                          <PolicyCard
-                            insurance={insurance}
-                            tone={tone}
-                            glare={isFront ? glare : undefined}
-                          >
-                            <AnimatePresence>
-                              {stamped ? (
-                                <ProtectedStamp
-                                  key="stamp"
-                                  tone={tone}
-                                  delay={isFront ? impactDelay : 0}
-                                  splatter={!prefersReduced}
-                                />
-                              ) : undefined}
-                            </AnimatePresence>
-                          </PolicyCard>
+                          <m.div style={{ rotate: isFront ? dragTilt : 0 }}>
+                            <PolicyCard
+                              insurance={insurance}
+                              tone={tone}
+                              glare={isFront ? glare : undefined}
+                            >
+                              <AnimatePresence>
+                                {stamped && !introPending ? (
+                                  <ProtectedStamp
+                                    key="stamp"
+                                    tone={tone}
+                                    delay={isFront ? impactDelay : 0}
+                                    splatter={!prefersReduced}
+                                  />
+                                ) : undefined}
+                              </AnimatePresence>
+                            </PolicyCard>
+                          </m.div>
                         </div>
                       </m.div>
                     )
                   })}
-                </m.div>
-                <div className="absolute top-[442px] left-[51px] translate-z-[70px]">
-                  <div className="hero-pop" style={cssVariable('--delay', '1000ms')}>
-                    <RotatingSeal href="#contato" />
-                  </div>
                 </div>
               </m.div>
-              <div className="absolute top-[618px] left-[250px]">
-                <div className="hero-pop" style={cssVariable('--delay', '1250ms')}>
-                  <a
-                    href={`tel:+${contact.claims.phone}`}
-                    className="hero-float hero-loop flex items-center gap-2.5 rounded-full border border-white/16 bg-white/10 py-2.5 pr-[18px] pl-2.5 text-white backdrop-blur-md transition-colors duration-300 hover:bg-white/16"
-                  >
-                    <span className="rounded-full bg-brand p-2">
-                      <Icon name="phone" className="size-3.5" />
-                    </span>
-                    <span className="flex flex-col">
-                      <span className="text-[11px] font-medium text-white/60">
-                        {contact.claims.label}
-                      </span>
-                      <span className="text-sm font-bold">{contact.claims.display}</span>
-                    </span>
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
-          <DeckControls
-            index={deck.active}
-            total={total}
-            playing={autoplay}
-            rotating={rotating}
-            cycleSeconds={cycleSeconds}
-            slidesId={slidesId}
-            onPrevious={() => go(-1)}
-            onNext={() => go(1)}
-            onToggle={togglePlayback}
-          />
           <p className="sr-only" aria-live={rotating ? 'off' : 'polite'} aria-atomic="true">
             {current
               ? `Seguro ${current.name}, ${deck.active + 1} de ${total}. ${current.description}`

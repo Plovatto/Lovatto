@@ -1,9 +1,13 @@
 ---
+import CustomCursor from '@/components/CustomCursor'
+import Intro from '@/components/intro/Intro.astro'
 import Logo from '@/components/Logo.astro'
 import Nav from '@/components/Nav'
 import WhatsAppFab from '@/components/WhatsAppFab'
 import { contact } from '@/data/contact'
+import { endIntro, introConfig, openIntroGate, shouldPlayIntro } from '@/lib/intro'
 import { buildInsuranceAgencyJsonLd, serializeJsonLd } from '@/lib/structured-data'
+import { themeColors, themeStorageKey } from '@/lib/theme'
 import '@/styles/global.css'
 
 interface Props {
@@ -20,6 +24,8 @@ const socialImageAlt =
 const structuredData = serializeJsonLd(
   buildInsuranceAgencyJsonLd(contact, new URL('/', Astro.site).href),
 )
+const introGateArguments = [JSON.stringify(introConfig), String(shouldPlayIntro), String(endIntro)]
+const introGate = `(${String(openIntroGate)})(${introGateArguments.join(', ')})`
 ---
 
 <!doctype html>
@@ -29,7 +35,26 @@ const structuredData = serializeJsonLd(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#18161a" />
+    <meta name="theme-color" content={themeColors.light} />
+    <script is:inline define:vars={{ themeStorageKey, themeColors }}>
+      function readStoredTheme() {
+        try {
+          return localStorage.getItem(themeStorageKey)
+        } catch {
+          return null
+        }
+      }
+
+      const stored = readStoredTheme()
+
+      const theme = stored === 'dark' ? 'dark' : 'light'
+
+      document.documentElement.dataset.theme = theme
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', themeColors[theme])
+    </script>
+    <script is:inline set:html={introGate} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:type" content="website" />
@@ -52,15 +77,19 @@ const structuredData = serializeJsonLd(
     <title>{title}</title>
   </head>
   <body>
+    <Intro />
     <Nav client:load>
-      <Logo slot="logo" variant="negative" class="h-10 lg:h-12" />
+      <Logo slot="logo" variant="positive" class="h-10 lg:h-12" />
     </Nav>
     <slot />
     <WhatsAppFab client:idle />
+    <CustomCursor client:only="react" />
     <script>
       import { initSmoothScroll } from '@/lib/smooth-scroll'
+      import { initStage } from '@/lib/stage'
 
       initSmoothScroll()
+      initStage()
     </script>
   </body>
 </html>

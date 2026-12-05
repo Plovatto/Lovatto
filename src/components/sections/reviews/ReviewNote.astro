@@ -1,0 +1,37 @@
+---
+import ReviewStars from '@/components/sections/reviews/ReviewStars.astro'
+import type { Review } from '@/data/reviews'
+import { cssVariable } from '@/lib/css-variable'
+
+interface Props {
+  review: Review
+  tilt?: string
+  blush?: boolean
+  class?: string
+}
+
+const { review, tilt = '0deg', blush = false, class: className } = Astro.props
+---
+
+<figure
+  style={cssVariable('--tilt', tilt)}
+  class:list={[
+    'flex flex-col gap-4 rounded-2xl p-5 shadow-[0_18px_32px_-24px_rgba(24,22,26,0.4)] ring-1 ring-stone',
+    'rotate-(--tilt) transition-[rotate] duration-500 ease-(--ease-out-expo) hover:rotate-0',
+    blush ? 'bg-blush' : 'bg-paper',
+    className,
+  ]}
+>
+  <ReviewStars class="gap-0.5" starClass="size-3.5" />
+  <blockquote class="text-[15px] leading-[1.55] text-ink">
+    <p>{review.text}</p>
+  </blockquote>
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-ink/10 pt-3">
+    <span class="font-mono text-[11px] font-semibold tracking-[0.08em] text-ink uppercase">
+      {review.author}
+    </span>
+    <span class="font-mono text-[10px] tracking-[0.08em] text-graphite uppercase">
+      Avaliação no Google
+    </span>
+  </figcaption>
+</figure>

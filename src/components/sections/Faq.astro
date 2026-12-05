@@ -1,0 +1,96 @@
+---
+import Icon from '@/components/icons/Icon.astro'
+import SectionHeading from '@/components/sections/SectionHeading.astro'
+import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
+import { contact } from '@/data/contact'
+import { faqItems, faqMessage } from '@/data/faq'
+import { clauseOf } from '@/data/navigation'
+import { whatsappUrl } from '@/lib/whatsapp'
+
+const items = faqItems.map((item, index) => ({
+  ...item,
+  number: `Q.${String(index + 1).padStart(2, '0')}`,
+  href: whatsappUrl(contact.whatsapp.phone, faqMessage(item.question)),
+}))
+---
+
+<section
+  id="duvidas"
+  aria-labelledby="duvidas-title"
+  class:list={['perforated-y bg-paper', sectionSpace]}
+>
+  <div class="page-container flex flex-col gap-12 lg:gap-16">
+    <SectionHeading clause={clauseOf('duvidas')} id="duvidas-title">
+      Perguntas que a gente ouve todo dia.
+      <Fragment slot="intro">
+        As dúvidas mais comuns, respondidas em poucas linhas. Não achou a sua? Pergunte direto para
+        a{contact.brokerFirstName}.
+      </Fragment>
+    </SectionHeading>
+    <div class={clauseBodyClasses}>
+      <ol class="border-t border-stone">
+        {items.map(({ question, answer, number, href }, index) => (
+          <li data-motion="rise" style={`--i: ${index}`} class="border-b border-stone">
+            <details name="faq" class="faq-item group">
+              <summary class="group/summary flex cursor-pointer list-none items-start gap-4 py-5 sm:gap-6 sm:py-6 [&::-webkit-details-marker]:hidden">
+                <span class="w-10 shrink-0 pt-[0.4em] font-mono text-xs tracking-[0.06em] text-accent tabular-nums">
+                  {number}
+                </span>
+                <span class="flex-1 text-lg leading-snug font-semibold text-pretty text-ink transition-colors duration-300 group-hover/summary:text-brand sm:text-xl">
+                  {question}
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="relative mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-stone text-ink transition-colors duration-300 group-open:border-brand group-open:bg-brand group-open:text-white"
+                >
+                  <span class="absolute h-[1.5px] w-3 bg-current" />
+                  <span class="absolute h-[1.5px] w-3 rotate-90 bg-current transition-transform duration-300 ease-out-quart group-open:rotate-0 motion-reduce:transition-none" />
+                </span>
+              </summary>
+              <div class="pb-7 pl-14 sm:pl-16 sm:pr-14 lg:pr-24">
+                <p class="max-w-[62ch] text-base leading-relaxed text-graphite">{answer}</p>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group/link mt-5 inline-flex items-center gap-2 font-mono text-xs tracking-[0.06em] text-brand uppercase"
+                >
+                  Perguntar no WhatsApp
+                  <Icon
+                    name="arrow"
+                    class="size-4 transition-transform duration-300 ease-out-quart group-hover/link:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover/link:translate-x-0"
+                  />
+                </a>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+
+  @supports selector(::details-content) {
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-item::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition:
+          block-size 0.45s var(--ease-out-quart),
+          opacity 0.3s ease-out,
+          content-visibility 0.45s allow-discrete;
+      }
+
+      .faq-item[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+</style>

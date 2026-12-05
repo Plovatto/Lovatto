@@ -1,20 +1,25 @@
-export type ButtonVariant = 'primary' | 'dark' | 'outline' | 'white' | 'glass'
+export type ButtonVariant = 'primary' | 'dark' | 'outline' | 'white'
+
+export type ButtonSize = 'md' | 'sm'
 
 const base =
-  'group inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full py-[17px] pr-[26px] pl-7 text-base font-semibold tracking-[-0.005em] whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-300 ease-out-quart select-none active:scale-[0.97] motion-reduce:active:scale-100'
+  'group inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full font-semibold tracking-[-0.005em] whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-300 ease-out-quart select-none active:scale-[0.97] motion-reduce:active:scale-100'
+
+const sizes: Record<ButtonSize, string> = {
+  md: 'py-[17px] pr-[26px] pl-7 text-base',
+  sm: 'py-3 pr-[18px] pl-5 text-sm',
+}
 
 const variants: Record<ButtonVariant, string> = {
   primary:
     'bg-brand text-white hover:bg-brand-deep hover:shadow-[0_10px_12px_rgba(214,41,46,0.28)]',
-  dark: 'bg-ink text-white hover:bg-brand hover:shadow-[0_10px_12px_rgba(214,41,46,0.28)]',
-  outline: 'text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-white',
-  white: 'bg-white text-ink hover:bg-blush hover:text-brand-deep',
-  glass:
-    'bg-white/8 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)] backdrop-blur-md hover:bg-white/16',
+  dark: 'bg-night text-white hover:bg-brand hover:shadow-[0_10px_12px_rgba(214,41,46,0.28)]',
+  outline: 'text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-cream',
+  white: 'bg-white text-night hover:bg-on-brand hover:text-brand-deep',
 }
 
-export function buttonClasses(variant: ButtonVariant): string {
-  return `${base} ${variants[variant]}`
+export function buttonClasses(variant: ButtonVariant, size: ButtonSize = 'md'): string {
+  return `${base} ${sizes[size]} ${variants[variant]}`
 }
 
 export const buttonArrowClasses =

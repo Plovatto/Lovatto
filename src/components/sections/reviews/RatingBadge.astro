@@ -1,0 +1,37 @@
+---
+import ReviewStars from '@/components/sections/reviews/ReviewStars.astro'
+import { googleProfile } from '@/data/reviews'
+import { roundedReviewCount } from '@/lib/reviews'
+
+const spokenCount = roundedReviewCount(googleProfile.reviewCount)
+---
+
+<div class="flex flex-col gap-2">
+  <div data-motion="rise" style="--i: 8" class="flex items-center gap-4">
+    <p
+      aria-hidden="true"
+      class="text-[56px] leading-none font-extrabold tracking-[-0.05em] text-ink tabular-nums"
+    >
+      {googleProfile.ratingDisplay}
+    </p>
+    <div class="flex flex-col gap-2">
+      <span class="sr-only">
+        Nota {googleProfile.ratingDisplay} no Google · mais de {spokenCount} avaliações
+      </span>
+      <ReviewStars class="gap-1" starClass="size-5" popOrder={9} />
+      <p aria-hidden="true" class="font-mono text-[11px] tracking-[0.06em] text-graphite uppercase">
+        Nota no Google · {googleProfile.countLabel}
+      </p>
+    </div>
+  </div>
+  <a
+    data-motion="rise"
+    style="--i: 9"
+    href={googleProfile.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex min-h-11 w-fit items-center rounded-sm font-mono text-xs tracking-[0.06em] text-accent uppercase underline-offset-4 hover:underline"
+  >
+    Ver avaliações no Google ↗
+  </a>
+</div>

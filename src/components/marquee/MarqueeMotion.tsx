@@ -27,7 +27,9 @@ export function MarqueeMotion({ children, className }: MarqueeMotionProps) {
   const active = inView && !reducedMotion
 
   useEffect(() => {
-    animations.current = ref.current?.getAnimations({ subtree: true }) ?? []
+    animations.current = (ref.current?.getAnimations({ subtree: true }) ?? []).filter(
+      (animation) => animation instanceof CSSAnimation,
+    )
   }, [])
 
   useEffect(() => {

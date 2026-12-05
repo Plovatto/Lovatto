@@ -2,34 +2,36 @@
 import ContactChannels from '@/components/contact/ContactChannels.astro'
 import ContactMap from '@/components/contact/ContactMap.astro'
 import { QuoteForm } from '@/components/contact/QuoteForm'
+import SectionHeading from '@/components/sections/SectionHeading.astro'
+import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
+import { clauseOf } from '@/data/navigation'
 ---
 
-<section
-  id="contato"
-  aria-labelledby="contato-title"
-  class="page-container pt-16 pb-24 lg:pt-24 lg:pb-32"
->
-  <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-[72px]">
-    <div class="flex min-w-0 flex-col gap-7">
-      <p class="text-[13px] font-bold tracking-[0.14em] text-brand uppercase">Contato</p>
-      <h2
-        id="contato-title"
-        class="text-[40px] leading-[1.04] font-extrabold tracking-[-0.04em] text-ink sm:text-[54px]"
-      >
-        Vamos{' '}
-        <span class="font-serif text-[48px] font-normal tracking-[-0.01em] text-brand italic sm:text-[64px]">
-          conversar
-        </span>{' '}
-        sobre o seu seguro?
-      </h2>
-      <p class="text-[17px] leading-[1.6] text-graphite">
+<section id="contato" aria-labelledby="contato-title" class:list={['bg-cream', sectionSpace]}>
+  <div class="page-container flex flex-col gap-12 lg:gap-16">
+    <SectionHeading clause={clauseOf('contato')} id="contato-title">
+      Vamos conversar sobre o seu seguro?
+      <Fragment slot="intro">
         Mande uma mensagem, ligue ou passe aqui no escritório. Vai ser um prazer te atender.
-      </p>
-      <ContactChannels />
-      <ContactMap />
-    </div>
-    <div class="min-w-0 lg:pt-12">
-      <QuoteForm client:visible />
+      </Fragment>
+    </SectionHeading>
+    <div
+      class:list={[
+        clauseBodyClasses,
+        'grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16',
+      ]}
+    >
+      <div class="flex min-w-0 flex-col gap-7">
+        <ContactChannels />
+        <div data-motion="unfold" style="--i: 9">
+          <ContactMap />
+        </div>
+      </div>
+      <div data-motion="sheet" style="--i: 7" class="relative min-w-0">
+        <div class="lg:absolute lg:inset-0">
+          <QuoteForm client:visible />
+        </div>
+      </div>
     </div>
   </div>
 </section>

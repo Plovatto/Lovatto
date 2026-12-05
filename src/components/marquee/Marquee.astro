@@ -7,34 +7,42 @@ const copies = 3
 
 const tapes = [
   {
-    placement: 'top-[205px] rotate-[2.4deg] sm:top-[196px]',
-    tape: 'border border-stone bg-white py-4 text-ink sm:py-[22px]',
+    placement: 'top-[140px] rotate-[2.4deg] sm:top-[132px]',
+    tape: 'border-y border-stone bg-paper py-4 text-ink sm:py-[22px]',
     word: 'text-[22px] font-extrabold tracking-[-0.02em] sm:text-[26px] lg:text-[30px]',
     star: 'text-brand',
     duration: '70s',
     direction: 'normal',
     decorative: false,
+    wipe: 1,
+    order: 2,
   },
   {
-    placement: 'top-[110px] -rotate-[2.6deg] sm:top-[100px]',
-    tape: 'bg-brand py-3 text-white sm:py-[22px]',
+    placement: 'top-[60px] -rotate-[2.6deg] sm:top-[52px]',
+    tape: 'bg-brand py-3 text-on-brand sm:py-[22px]',
     word: 'font-serif text-[32px] italic tracking-[-0.01em] sm:text-[40px] lg:text-[46px]',
-    star: 'text-white',
+    star: 'text-on-brand',
     duration: '90s',
     direction: 'reverse',
     decorative: true,
+    wipe: -1,
+    order: 0,
   },
 ] as const
 ---
 
 <section aria-label="Linhas de seguro" class="relative overflow-hidden bg-cream">
-  <MarqueeMotion client:visible className="relative h-[300px]">
-    {tapes.map(({ placement, tape, word, star, duration, direction, decorative }) => (
+  <MarqueeMotion client:visible className="relative h-[200px]">
+    {tapes.map(({ placement, tape, word, star, duration, direction, decorative, wipe, order }) => (
       <div
         class:list={['absolute left-[-30%] w-[160%] -translate-y-1/2', placement]}
         aria-hidden={decorative ? 'true' : undefined}
       >
-        <div class:list={['overflow-hidden whitespace-nowrap', tape]}>
+        <div
+          data-motion="tape"
+          style={`--wipe: ${wipe}; --i: ${order}`}
+          class:list={['overflow-hidden whitespace-nowrap', tape]}
+        >
           <div
             class="marquee-track"
             data-direction={direction}

@@ -9,10 +9,32 @@ import { hasScrolledPast } from '@/lib/scroll'
 import { whatsappUrl } from '@/lib/whatsapp'
 
 const collapseDelay = 1000
+const contactZones = '#sinistro, #contato, body > footer'
 
 export default function WhatsAppFab() {
-  const [visible, setVisible] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [overContact, setOverContact] = useState(false)
   const [expanded, setExpanded] = useState(true)
+  const visible = scrolled && !overContact
+
+  useEffect(() => {
+    const showing = new Set<Element>()
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          showing.add(entry.target)
+        } else {
+          showing.delete(entry.target)
+        }
+      }
+
+      setOverContact(showing.size > 0)
+    })
+
+    document.querySelectorAll(contactZones).forEach((zone) => observer.observe(zone))
+
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     let frame = 0
@@ -20,7 +42,7 @@ export default function WhatsAppFab() {
 
     function update() {
       frame = 0
-      setVisible(hasScrolledPast(window.scrollY, window.innerHeight, 0.8))
+      setScrolled(hasScrolledPast(window.scrollY, window.innerHeight, 0.8))
     }
 
     function schedule() {
@@ -61,7 +83,7 @@ export default function WhatsAppFab() {
             href={whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Fale com a ${contact.brokerFirstName} no WhatsApp (abre em nova aba)`}
+            aria-label={`Fale com a ${contact.brokerFirstName} no WhatsApp`}
             style={{ borderRadius: 9999 }}
             className={`flex items-center gap-2.5 bg-brand py-3.5 pl-3.5 text-white shadow-[0_12px_28px_-4px_rgba(24,22,26,0.45),0_0_0_1px_rgba(255,255,255,0.14)] transition-colors duration-300 hover:bg-brand-deep active:scale-[0.97] motion-reduce:active:scale-100 ${
               expanded ? 'pr-5' : 'pr-3.5'

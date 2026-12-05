@@ -16,7 +16,7 @@ export function FieldError({ id, message }: FieldErrorProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="mt-2 text-[13px] font-medium text-brand-deep"
+          className="mt-2 text-[13px] font-medium text-accent"
         >
           {message}
         </m.p>

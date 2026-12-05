@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
 @import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import './scroll-motion.css';
+@import './browser-chrome.css';
 
 @theme {
   --color-brand: #d7282f;
@@ -12,13 +15,47 @@
   --color-sand: #ebddcb;
   --color-cream: #f8f4ef;
   --color-blush: #fceae8;
+  --color-paper: #ffffff;
+  --color-night: #18161a;
+  --color-accent: #d7282f;
+  --color-on-brand: #fceae8;
 
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-out-back: cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+@utility perforated-top {
+  mask-image: radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px);
+  mask-size: 18px 100%;
+  mask-repeat: repeat-x;
+  mask-position: center top;
+}
+
+@utility perforated-y {
+  mask-image:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px),
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px);
+  mask-size:
+    18px 51%,
+    18px 51%;
+  mask-repeat: repeat-x;
+  mask-position:
+    center top,
+    center bottom;
+}
+
+@utility perforated-bottom {
+  mask-image: radial-gradient(circle at 50% 100%, transparent 3px, #000 3.5px);
+  mask-size: 12px 100%;
+  mask-repeat: repeat-x;
+  mask-position: center bottom;
 }
 
 @utility page-container {
@@ -37,9 +74,43 @@
   }
 }
 
+@property --reveal-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer base {
   :root {
     --nav-height: 4.5rem;
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --color-ink: #f2ece5;
+    --color-graphite: #aaa3a6;
+    --color-stone: #36313a;
+    --color-sand: #3b322b;
+    --color-cream: #141215;
+    --color-blush: #3a1b1e;
+    --color-paper: #221e24;
+    --color-night: #0c0a0d;
+    --color-accent: #ff6a61;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html.theme-reveal::view-transition-new(root) {
+    mask-image: radial-gradient(
+      circle at var(--reveal-x) var(--reveal-y),
+      #000 calc(var(--reveal-radius) - var(--reveal-feather)),
+      transparent var(--reveal-radius)
+    );
   }
 
   @media (width >= 64rem) {
@@ -77,7 +148,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--focus-ring, var(--color-ink));
     outline-offset: 3px;
   }
 
