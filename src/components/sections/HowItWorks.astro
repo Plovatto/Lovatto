@@ -1,33 +1,22 @@
 ---
-import Button from '@/components/Button.astro'
 import { HowItWorksSteps } from '@/components/sections/HowItWorksSteps'
-import {
-  eyebrowClasses,
-  sectionTitleClasses,
-  serifAccentClasses,
-} from '@/components/sections/section-styles'
+import SectionHeading from '@/components/sections/SectionHeading.astro'
+import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
+import { clauseOf } from '@/data/navigation'
 ---
 
 <section
   id="como-funciona"
   aria-labelledby="como-funciona-title"
-  class="bg-white py-20 lg:py-[120px]"
+  class:list={['perforated-y bg-paper', sectionSpace]}
 >
-  <div class="page-container flex flex-col items-center gap-14 lg:gap-[88px]">
-    <div class="flex flex-col items-center gap-4 text-center">
-      <p class={eyebrowClasses}>Como funciona</p>
-      <h2
-        id="como-funciona-title"
-        class:list={[sectionTitleClasses, 'text-[clamp(2.25rem,5vw,3.5rem)]']}
-      >
-        Seu seguro em <span class={serifAccentClasses}>3 passos</span> simples.
-      </h2>
-    </div>
-    <div class="w-full pt-10 md:pt-12">
+  <div class="page-container flex flex-col gap-12 lg:gap-10">
+    <SectionHeading clause={clauseOf('como-funciona')} id="como-funciona-title">
+      Seu seguro em 3 passos simples.
+      <Fragment slot="intro">Veja a sua apólice ganhar forma, etapa por etapa.</Fragment>
+    </SectionHeading>
+    <div class={clauseBodyClasses}>
       <HowItWorksSteps client:visible />
     </div>
-    <Button href="#contato" arrow>
-      Começar minha cotação
-    </Button>
   </div>
 </section>

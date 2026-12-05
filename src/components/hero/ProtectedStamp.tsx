@@ -2,6 +2,7 @@ import { m } from 'motion/react'
 
 import type { PolicyTone } from '@/components/hero/PolicyCard'
 import { Icon } from '@/components/icons/Icon'
+import { stampClasses, stampIconClasses } from '@/components/stamp-styles'
 
 const inkDrops = Array.from({ length: 9 }, (_, index) => {
   const angle = (index / 9) * Math.PI * 2 + (index % 2) * 0.4
@@ -22,7 +23,7 @@ interface ProtectedStampProps {
 }
 
 export function ProtectedStamp({ tone, delay, splatter }: ProtectedStampProps) {
-  const color = tone === 'red' ? 'text-white' : 'text-brand'
+  const color = tone === 'red' ? 'text-white' : 'text-accent'
 
   return (
     <m.span
@@ -54,8 +55,8 @@ export function ProtectedStamp({ tone, delay, splatter }: ProtectedStampProps) {
           transition={{ delay: delay + 0.1, duration: 0.65, ease: 'easeOut' }}
         />
       ))}
-      <span className="relative flex items-center gap-1.5 rounded-[10px] border-[3px] border-current px-3 py-2 text-[19px] leading-none font-extrabold tracking-[0.16em] uppercase opacity-90 outline-1 -outline-offset-[7px] outline-current">
-        <Icon name="shield" className="size-5 shrink-0" />
+      <span className={stampClasses('md')}>
+        <Icon name="shield" className={stampIconClasses.md} />
         Protegido
       </span>
     </m.span>

@@ -1,67 +1,96 @@
 ---
 import { ClaimsCall } from '@/components/claims/ClaimsCall'
 
-const rings = [
-  { size: 220, delay: 0 },
-  { size: 420, delay: 0.8 },
-  { size: 640, delay: 1.6 },
+const circles = [
+  { size: 'size-[300px] sm:size-[380px]', delay: '0s' },
+  { size: 'size-[480px] sm:size-[620px]', delay: '-2.8s' },
 ]
 ---
 
-<section id="sinistro" aria-labelledby="sinistro-title" class="page-container pb-12">
-  <div class="relative flex flex-col gap-8 overflow-hidden rounded-[28px] bg-[linear-gradient(154deg,#db2b33_0%,#991a21_74%)] px-6 py-10 sm:rounded-[36px] sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-16 lg:py-14">
+<section id="sinistro" aria-labelledby="sinistro-title">
+  <div
+    data-motion="breathe"
+    data-breath
+    class="relative flex flex-col gap-8 overflow-hidden rounded-3xl bg-[linear-gradient(154deg,#db2b33_0%,#991a21_74%)] px-6 py-10 [--breathe-at:34%_38%] [--focus-ring:var(--color-on-brand)] lg:[--breathe-at:30%_50%] sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-16 lg:py-14"
+  >
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute top-1/2 right-[8%] size-0 max-lg:top-[18%] max-lg:right-[-60px]"
+      class="pointer-events-none absolute top-[38%] left-[34%] size-0 lg:top-1/2 lg:left-[30%]"
     >
-      {rings.map(({ size, delay }) => (
+      {circles.map(({ size, delay }) => (
         <span
-          class="siren-ring absolute rounded-full border border-white/25"
-          style={`width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;animation-delay:${delay}s`}
+          class:list={[
+            'breath-circle absolute top-0 left-0 -translate-1/2 rounded-full border border-on-brand/30 bg-on-brand/8',
+            size,
+          ]}
+          style={`animation-delay:${delay}`}
         />
       ))}
     </div>
     <div class="relative flex flex-col gap-3 text-white">
       <h2
         id="sinistro-title"
+        data-motion="clause"
+        style="--i: 1"
         class="text-[30px] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[44px]"
       >
         Aconteceu um imprevisto?
       </h2>
       <p class="max-w-[34ch] text-base sm:text-lg">
-        Respira. Nosso plantão de sinistro te orienta em cada passo.
+        <span
+          data-motion="exhale"
+          style="--i: 2"
+          class="block font-serif text-[1.9em] leading-none italic"
+        >
+          Respira.
+        </span>
+        <span data-motion="rise" style="--i: 3" class="block">
+          Nosso plantão de sinistro te orienta em cada passo.
+        </span>
       </p>
     </div>
-    <div class="relative">
+    <div data-motion="stamp" style="--i: 4" class="relative">
       <ClaimsCall client:visible />
     </div>
   </div>
 </section>
 
 <style>
-  .siren-ring {
-    animation: siren 3.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-    opacity: 0;
-    will-change: transform, opacity;
+  .breath-circle {
+    animation: breathe 5.6s ease-in-out infinite;
+    animation-play-state: paused;
+    will-change: transform;
   }
 
-  @keyframes siren {
-    0% {
-      opacity: 0.7;
-      transform: scale(0.45);
+  [data-breathing='true'] .breath-circle {
+    animation-play-state: running;
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      scale: 0.85;
     }
 
-    100% {
-      opacity: 0;
-      transform: scale(1.1);
+    50% {
+      scale: 1.08;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .siren-ring {
+    .breath-circle {
       animation: none;
-      opacity: 0.35;
-      transform: scale(0.85);
+      scale: 0.96;
     }
   }
 </style>
+
+<script>
+  const banner = document.querySelector<HTMLElement>('[data-breath]')
+
+  if (banner) {
+    new IntersectionObserver(([entry]) => {
+      banner.dataset.breathing = String(entry?.isIntersecting ?? false)
+    }).observe(banner)
+  }
+</script>

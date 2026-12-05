@@ -1,0 +1,264 @@
+@property --hide-opacity {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --hide-transform {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --hide-filter {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --hide-clip {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --show-clip {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --enter-duration {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --enter-ease {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --exit-duration {
+  syntax: '*';
+  inherits: false;
+}
+
+:root {
+  --stage-span: 0.42s;
+  --stage-decay: 0.75;
+}
+
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+}
+
+:where([data-motion='word']) {
+  display: inline-block;
+}
+
+[data-motion='word'] {
+  --hide-transform: translateY(calc(var(--dir) * 112%)) rotate(calc(var(--dir) * 5deg));
+  --hide-filter: blur(4px);
+  --enter-duration: 0.95s;
+}
+
+[data-motion='rule'] {
+  transform-origin: left center;
+  --hide-opacity: 1;
+  --hide-transform: scaleX(0);
+  --enter-duration: 1.1s;
+  --enter-ease: var(--ease-in-out-quint);
+  --exit-duration: 0.5s;
+}
+
+[data-motion='type'] {
+  --hide-opacity: 1;
+  --hide-clip: inset(-0.3em 100% -0.3em -0.6em);
+  --show-clip: inset(-0.3em -0.6em -0.3em -0.6em);
+  --enter-duration: 0.6s;
+  --enter-ease: steps(18, end);
+  --exit-duration: 0.3s;
+}
+
+[data-motion='rise'] {
+  --hide-transform: translateY(calc(var(--dir) * 28px));
+  --hide-filter: blur(6px);
+}
+
+[data-motion='clause'] {
+  transform-origin: left bottom;
+  --hide-transform: translateY(calc(var(--dir) * 48px)) skewY(calc(var(--dir) * 3deg));
+  --hide-filter: blur(12px);
+  --enter-duration: 1.15s;
+}
+
+[data-motion='pop'] {
+  --hide-transform: scale(0.2) rotate(calc(var(--dir) * -45deg));
+  --enter-duration: 0.7s;
+  --enter-ease: var(--ease-out-back);
+  --exit-duration: 0.3s;
+}
+
+[data-motion='stamp'] {
+  --hide-transform: scale(1.4) rotate(calc(var(--dir) * -8deg));
+  --hide-filter: blur(6px);
+  --enter-duration: 0.65s;
+  --enter-ease: var(--ease-out-back);
+  --exit-duration: 0.3s;
+}
+
+[data-motion='deal'] {
+  transform-origin: 50% 100%;
+  --hide-transform: perspective(1400px) translateY(calc(var(--dir) * 96px))
+    rotateX(calc(var(--dir) * 40deg)) rotate(calc(var(--dir) * var(--tilt, -4deg))) scale(0.9);
+  --hide-filter: blur(3px);
+  --enter-duration: 1.05s;
+}
+
+[data-motion='sheet'] {
+  transform-origin: 50% 100%;
+  --hide-transform: perspective(1600px) translateY(calc(var(--dir) * 120px))
+    rotateX(calc(var(--dir) * 24deg)) rotate(calc(var(--dir) * -3deg));
+  --enter-duration: 1.1s;
+}
+
+[data-motion='slide'] {
+  --hide-transform: translate3d(-48px, calc(var(--dir) * 12px), 0);
+  --hide-filter: blur(4px);
+  --enter-duration: 0.8s;
+}
+
+[data-motion='pin'] {
+  --hide-transform: translateY(calc(var(--dir) * -32px)) scale(1.12) rotate(calc(var(--dir) * 6deg));
+  --enter-duration: 0.8s;
+  --enter-ease: var(--ease-out-back);
+}
+
+[data-motion='breathe'] {
+  --hide-opacity: 1;
+  --hide-clip: circle(3% at var(--breathe-at, 50% 50%));
+  --show-clip: circle(150% at var(--breathe-at, 50% 50%));
+  --hide-transform: scale(0.96);
+  --enter-duration: 1.3s;
+  --exit-duration: 0.55s;
+}
+
+[data-motion='exhale'] {
+  --hide-transform: scale(1.2) translateY(calc(var(--dir) * 10px));
+  --hide-filter: blur(14px);
+  --enter-duration: 1.4s;
+  --enter-ease: var(--ease-out-quart);
+}
+
+[data-motion='wipe'] {
+  --hide-opacity: 1;
+  --hide-clip: inset(
+    -1rem max(-1rem, calc(var(--wipe, 1) * var(--dir) * 101%)) -1rem
+      max(-1rem, calc(var(--wipe, 1) * var(--dir) * -101%))
+  );
+  --show-clip: inset(-1rem);
+  --enter-duration: 1.2s;
+  --enter-ease: var(--ease-in-out-quint);
+}
+
+[data-motion='tape'] {
+  --hide-opacity: 0;
+  --hide-clip: inset(
+    -1rem max(-1rem, calc(var(--wipe, 1) * 100%)) -1rem max(-1rem, calc(var(--wipe, 1) * -100%))
+  );
+  --show-clip: inset(-1rem);
+  --hide-transform: translateX(calc(var(--wipe, 1) * -6%)) rotate(calc(var(--wipe, 1) * -1.6deg))
+    scaleY(0.82);
+  --hide-filter: blur(6px);
+  --enter-duration: 1.7s;
+  --enter-ease: var(--ease-out-expo);
+  --exit-duration: 0.6s;
+}
+
+[data-motion='unfold'] {
+  transform-origin: 50% 0;
+  --hide-transform: perspective(1200px) rotateX(calc(var(--dir) * -75deg))
+    translateY(calc(var(--dir) * 16px));
+  --enter-duration: 1.1s;
+}
+
+[data-motion='ink'] {
+  --hide-opacity: 1;
+  --hide-clip: inset(max(-20%, calc(var(--dir) * 100%)) 0 max(-20%, calc(var(--dir) * -100%)) 0);
+  --show-clip: inset(-20% 0);
+  --hide-transform: translateY(calc(var(--dir) * 18%));
+  --hide-filter: blur(10px);
+  --enter-duration: 1.5s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-stage='out-above'] {
+    --dir: -1;
+  }
+
+  [data-stage='out-below'] {
+    --dir: 1;
+  }
+
+  [data-motion] {
+    transition-property: opacity, transform, filter, clip-path;
+    transition-duration: var(--enter-duration, 0.85s);
+    transition-timing-function: var(--enter-ease, var(--ease-out-expo));
+  }
+
+  [data-stage] [data-motion] {
+    clip-path: var(--show-clip, none);
+    transition-property: opacity, transform, filter, clip-path;
+    transition-duration: var(--enter-duration, 0.85s);
+    transition-timing-function: var(--enter-ease, var(--ease-out-expo));
+    transition-delay: calc(var(--stage-span) * (1 - pow(var(--stage-decay), var(--i, 0))));
+  }
+
+  [data-stage^='out'] [data-motion] {
+    opacity: var(--hide-opacity, 0);
+    transform: var(--hide-transform, none);
+    filter: var(--hide-filter, none);
+    clip-path: var(--hide-clip, none);
+    pointer-events: none;
+    transition-duration: var(--exit-duration, 0.42s);
+    transition-timing-function: var(--ease-in-quart);
+    transition-delay: calc(min(var(--i, 0), 6) * 14ms);
+  }
+
+  [data-motion][data-depart] {
+    opacity: var(--hide-opacity, 0);
+    transform: var(--hide-transform, none);
+    filter: var(--hide-filter, none);
+    clip-path: var(--hide-clip, none);
+    pointer-events: none;
+    transition-property: opacity, transform, filter, clip-path;
+    transition-duration: var(--exit-duration, 0.42s);
+    transition-timing-function: var(--ease-in-quart);
+    transition-delay: 0s;
+  }
+
+  [data-motion][data-depart='above'] {
+    --dir: -1;
+  }
+
+  [data-motion][data-depart='below'] {
+    --dir: 1;
+  }
+
+  [data-stage='out-above'] [data-motion='rule'] {
+    transform-origin: right center;
+  }
+
+  [data-stage-instant] [data-motion] {
+    transition: none;
+  }
+
+  @starting-style {
+    [data-stage='in'] [data-motion] {
+      --dir: 1;
+      opacity: var(--hide-opacity, 0);
+      transform: var(--hide-transform, none);
+      filter: var(--hide-filter, none);
+      clip-path: var(--hide-clip, none);
+    }
+  }
+}

@@ -1,134 +1,55 @@
 ---
-import Icon from '@/components/icons/Icon.astro'
-import { CompareBars } from '@/components/sections/CompareBars'
-import {
-  eyebrowClasses,
-  sectionTitleClasses,
-  serifAccentClasses,
-} from '@/components/sections/section-styles'
-import { features } from '@/data/why'
+import ClaimsBanner from '@/components/claims/ClaimsBanner.astro'
+import SectionHeading from '@/components/sections/SectionHeading.astro'
+import RatingBadge from '@/components/sections/reviews/RatingBadge.astro'
+import ReviewMural from '@/components/sections/reviews/ReviewMural.astro'
+import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
+import { contact } from '@/data/contact'
+import { clauseOf } from '@/data/navigation'
+
+const clause = clauseOf('por-que')
 ---
 
-<section id="por-que" aria-labelledby="por-que-title" class="bg-cream py-20 lg:py-32">
-  <div class="page-container flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-20">
-    <div class="flex flex-col items-start gap-6 lg:w-[440px] lg:shrink-0">
-      <p class={eyebrowClasses}>Por que a Lovatto</p>
-      <h2
-        id="por-que-title"
-        class:list={[sectionTitleClasses, 'text-[clamp(2.25rem,4.6vw,3.375rem)]']}
-      >
-        Uma corretora <span class={serifAccentClasses}>de verdade</span> faz toda a diferença.
-      </h2>
-      <p class="text-[17px] leading-[1.62] text-graphite">
-        Desde 2015 a Lovatto ajuda famílias e empresas da Serra Gaúcha a escolher o seguro certo — e
-        está ao lado delas quando mais precisam.
-      </p>
-      <div class="flex items-center gap-3.5 pt-2">
-        <span
-          aria-hidden="true"
-          class="relative flex size-[52px] shrink-0 items-center justify-center rounded-full bg-brand font-serif text-[30px] text-white italic"
-        >
-          <span class="avatar-ring absolute inset-0 rounded-full border-2 border-brand"></span>S
-        </span>
-        <div class="flex flex-col gap-0.5">
-          <p class="font-bold text-ink">Simone Lovatto</p>
-          <p class="text-sm text-graphite">Corretora responsável</p>
-        </div>
+<section id="por-que" aria-labelledby="por-que-title" class:list={['bg-cream', sectionSpace]}>
+  <div class="page-container flex flex-col gap-12 lg:gap-16">
+    <SectionHeading clause={clause} id="por-que-title">
+      Atendimento de perto, cuidado de verdade.
+      <Fragment slot="intro">
+        Quem conta como é ser atendido pela Lovatto são os clientes, nas avaliações que deixam no
+        Google.
+      </Fragment>
+    </SectionHeading>
+    <div
+      class:list={[
+        clauseBodyClasses,
+        'grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-16',
+      ]}
+    >
+      <div class="flex flex-col gap-8 lg:gap-10">
+        <figure class="flex flex-col gap-5">
+          <blockquote
+            data-motion="clause"
+            style="--i: 6"
+            class="max-w-[17ch] font-serif text-[clamp(2.25rem,3.8vw,3.25rem)] leading-none tracking-[-0.015em] text-balance text-ink italic"
+          >
+            <p>
+              O corretor que entende o que vende,
+              <span class="text-accent">protege o que importa.</span>
+            </p>
+          </blockquote>
+          <figcaption
+            data-motion="type"
+            style="--i: 7"
+            class="flex items-center gap-3 font-mono text-xs tracking-[0.06em] text-graphite uppercase"
+          >
+            <span aria-hidden="true" class="h-px w-8 bg-brand"></span>
+            {contact.companyName}
+          </figcaption>
+        </figure>
+        <RatingBadge />
       </div>
+      <ReviewMural />
     </div>
-    <ul class="grid min-w-0 flex-1 gap-5 sm:grid-cols-2">
-      {features.map((feature, index) => (
-        <li
-          style={`--i:${index}`}
-          class:list={[
-            'why-card group flex flex-col items-start gap-4 rounded-3xl p-8 transition-[translate,box-shadow] duration-300 ease-out-quart hover:-translate-y-1.5 motion-reduce:hover:translate-y-0',
-            feature.highlight
-              ? 'bg-brand text-white hover:shadow-[0_24px_40px_-16px_rgba(214,41,46,0.45)]'
-              : 'border border-stone bg-white hover:shadow-[0_24px_40px_-20px_rgba(24,22,26,0.2)]',
-          ]}
-        >
-          <span
-            class:list={[
-              'flex rounded-2xl p-3.5 transition-[translate,rotate] duration-300 ease-out-quart group-hover:-translate-y-0.5 group-hover:-rotate-6 motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:rotate-0',
-              feature.highlight ? 'bg-white/16 text-white' : 'bg-brand/10 text-brand',
-            ]}
-          >
-            <Icon name={feature.icon} draw />
-          </span>
-          <h3
-            class:list={[
-              'text-[21px] font-bold tracking-[-0.02em]',
-              feature.highlight ? 'text-white' : 'text-ink',
-            ]}
-          >
-            {feature.title}
-          </h3>
-          <p
-            class:list={[
-              'text-[15px] leading-[1.58]',
-              feature.highlight ? 'text-white' : 'text-graphite',
-            ]}
-          >
-            {feature.description}
-          </p>
-          {feature.highlight && <CompareBars client:visible />}
-        </li>
-      ))}
-    </ul>
+    <ClaimsBanner />
   </div>
 </section>
-
-<style>
-  .avatar-ring {
-    opacity: 0;
-    animation: ring-pulse 2.6s var(--ease-out-quart) infinite;
-  }
-
-  @keyframes ring-pulse {
-    0% {
-      opacity: 0.55;
-      transform: scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.65);
-    }
-  }
-
-  @keyframes card-rise {
-    from {
-      opacity: 0;
-      transform: translateY(36px) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes icon-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .why-card {
-        animation: card-rise linear both;
-        animation-timeline: view();
-        animation-range: entry calc(var(--i) * 6%) entry calc(60% + var(--i) * 6%);
-      }
-
-      .why-card :global(path) {
-        stroke-dasharray: 1 1;
-        animation: icon-draw linear both;
-        animation-timeline: view();
-        animation-range: entry 25% entry 100%;
-      }
-    }
-  }
-</style>

@@ -1,16 +1,76 @@
-import { AnimatePresence, LazyMotion, MotionConfig, type Variants, m } from 'motion/react'
+import {
+  AnimatePresence,
+  LazyMotion,
+  MotionConfig,
+  type Variants,
+  m,
+  useScroll,
+} from 'motion/react'
 import { type FocusEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { buttonArrowClasses, buttonClasses } from '@/components/button-styles'
 import { useFocusTrap } from '@/components/hooks/useFocusTrap'
+import { useIntroState } from '@/components/hooks/useIntroState'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Icon } from '@/components/icons/Icon'
 import { easeOutExpo } from '@/components/motion/easing'
 import { loadMaxFeatures } from '@/components/motion/loadFeatures'
 import { contact } from '@/data/contact'
 import { navCta, navLinks, sectionId } from '@/data/navigation'
-import { type NavScrollState, hasScrolledPast, resolveNavVisibility } from '@/lib/scroll'
+import { hasScrolledPast } from '@/lib/scroll'
 import { resolveActiveSection } from '@/lib/scrollspy'
 import { startScrolling, stopScrolling } from '@/lib/smooth-scroll'
+
+const introVariants: Variants = {
+  hidden: {},
+  visible: { transition: { delayChildren: 0.15, staggerChildren: 0.07 } },
+}
+
+const logoVariants: Variants = {
+  hidden: { clipPath: 'inset(0% 100% 0% 0%)', x: -12 },
+  visible: {
+    clipPath: 'inset(0% 0% 0% 0%)',
+    x: 0,
+    transition: { duration: 1.1, ease: easeOutExpo, delay: 0.1 },
+  },
+  landed: {
+    clipPath: 'inset(0% 0% 0% 0%)',
+    x: 0,
+    transition: { duration: 0 },
+  },
+}
+
+const linkVariants: Variants = {
+  hidden: { opacity: 0, y: -22, filter: 'blur(6px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.8, ease: easeOutExpo },
+  },
+}
+
+const toggleVariants: Variants = {
+  hidden: { opacity: 0, scale: 0.4, rotate: -120 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    rotate: 0,
+    transition: { type: 'spring', stiffness: 260, damping: 18 },
+  },
+}
+
+const stampVariants: Variants = {
+  hidden: { opacity: 0, scale: 1.35, rotate: -8 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    rotate: 0,
+    transition: { type: 'spring', stiffness: 420, damping: 17, mass: 0.9 },
+  },
+}
+
+const panelTransition = { duration: 0.7, ease: easeOutExpo }
 
 const sheetListVariants: Variants = {
   hidden: {},
@@ -18,9 +78,17 @@ const sheetListVariants: Variants = {
 }
 
 const sheetItemVariants: Variants = {
-  hidden: { opacity: 0, y: 28 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeOutExpo } },
+  hidden: { opacity: 0, y: 44, rotate: 2, filter: 'blur(4px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    rotate: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.75, ease: easeOutExpo },
+  },
 }
+
+const menuOrigin = 'calc(100% - 3rem) calc(var(--nav-height) / 2)'
 
 interface NavProps {
   logo?: ReactNode
@@ -29,26 +97,25 @@ interface NavProps {
 
 export default function Nav({ logo }: NavProps) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const [scrolledAway, setScrolledAway] = useState(false)
   const [solid, setSolid] = useState(false)
-  const [keyboardFocus, setKeyboardFocus] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const { scrollYProgress } = useScroll()
+  const intro = useIntroState()
+  const introPending = intro === 'pending'
+  const logoState = introPending ? 'hidden' : intro === 'done' ? 'landed' : 'visible'
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   useFocusTrap(rootRef, menuOpen, closeMenu)
 
   useEffect(() => {
-    let state: NavScrollState = { anchorY: window.scrollY, hidden: false }
     let frame = 0
 
     function update() {
       frame = 0
-      state = resolveNavVisibility(state, window.scrollY)
-      setScrolledAway(state.hidden)
-      setSolid(hasScrolledPast(window.scrollY, window.innerHeight, 0.9))
+      setSolid(hasScrolledPast(window.scrollY, window.innerHeight, 0.02))
     }
 
     function handleScroll() {
@@ -117,16 +184,6 @@ export default function Nav({ logo }: NavProps) {
     return () => desktop.removeEventListener('change', handleChange)
   }, [])
 
-  function handleFocusCapture(event: FocusEvent<HTMLElement>) {
-    setKeyboardFocus(event.target.matches(':focus-visible'))
-  }
-
-  function handleBlurCapture(event: FocusEvent<HTMLElement>) {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setKeyboardFocus(false)
-    }
-  }
-
   function handleLinkFocus(event: FocusEvent<HTMLAnchorElement>, id: string) {
     if (event.currentTarget.matches(':focus-visible')) {
       setHoveredId(id)
@@ -138,103 +195,144 @@ export default function Nav({ logo }: NavProps) {
     setMenuOpen(false)
   }
 
-  const concealed = scrolledAway && !keyboardFocus && !menuOpen
   const highlightedId = hoveredId ?? activeId
 
   return (
     <LazyMotion features={loadMaxFeatures} strict>
       <MotionConfig reducedMotion="user">
         <div ref={rootRef}>
-          <m.header
-            className="fixed inset-x-0 top-0 z-50"
-            initial={false}
-            animate={{ y: concealed ? '-100%' : '0%' }}
-            transition={{ duration: 0.45, ease: easeOutExpo }}
-            onFocusCapture={handleFocusCapture}
-            onBlurCapture={handleBlurCapture}
-          >
+          <header className="fixed inset-x-0 top-0 z-50">
             <m.div
               aria-hidden="true"
-              className="absolute inset-0 border-b border-white/5 bg-ink/80 backdrop-blur-xl"
+              className="pointer-events-none absolute inset-0"
               initial={false}
-              animate={{ opacity: solid || menuOpen ? 1 : 0 }}
-              transition={{ duration: 0.3 }}
-            />
-            <div className="relative page-container flex h-(--nav-height) items-center justify-between gap-6">
-              <a
+              animate={
+                solid || menuOpen
+                  ? { opacity: 1, clipPath: 'inset(0% 0% -60% 0%)' }
+                  : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }
+              }
+              transition={panelTransition}
+            >
+              <div className="absolute inset-0 shadow-[0_16px_32px_-22px_rgba(24,22,26,0.4)]" />
+              <div className="absolute inset-0 bg-paper/70 perforated-bottom backdrop-blur-xl backdrop-saturate-150" />
+              <m.span
+                className="absolute inset-x-0 bottom-1.5 h-px origin-left bg-brand"
+                style={{ scaleX: scrollYProgress }}
+              />
+            </m.div>
+            <m.div
+              variants={introVariants}
+              initial="hidden"
+              animate={introPending ? 'hidden' : 'visible'}
+              className="relative page-container flex h-(--nav-height) items-center justify-between gap-6"
+            >
+              <m.a
                 href="/"
                 aria-label="Lovatto Corretora de Seguros, página inicial"
-                className="shrink-0 rounded-lg"
+                className="relative shrink-0 origin-left rounded-lg"
+                animate={{ scale: solid ? 0.92 : 1 }}
+                transition={panelTransition}
+                data-intro-logo
               >
-                {logo}
-              </a>
-
-              <nav aria-label="Principal" className="hidden lg:block">
-                <ul
-                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/6 p-1.5 backdrop-blur-md"
-                  onPointerLeave={() => setHoveredId(null)}
+                <m.span
+                  variants={logoVariants}
+                  initial="hidden"
+                  animate={logoState}
+                  className="block"
                 >
+                  {logo}
+                </m.span>
+              </m.a>
+
+              <nav aria-label="Principal" className="relative hidden lg:block">
+                <ul className="flex items-center gap-1" onPointerLeave={() => setHoveredId(null)}>
                   {navLinks.map((link) => {
                     const id = sectionId(link)
                     const highlighted = highlightedId === id
 
                     return (
-                      <li key={id}>
+                      <m.li key={id} variants={linkVariants}>
                         <a
                           href={link.href}
                           aria-current={activeId === id ? 'location' : undefined}
                           onPointerEnter={() => setHoveredId(id)}
                           onFocus={(event) => handleLinkFocus(event, id)}
                           onBlur={() => setHoveredId(null)}
-                          className={`relative block rounded-full px-[18px] py-2.5 text-sm font-medium transition-colors duration-300 ${
-                            highlighted ? 'text-white' : 'text-white/75'
+                          className={`group relative flex items-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-300 ${
+                            highlighted ? 'text-accent' : 'text-graphite'
                           }`}
                         >
                           {highlighted && (
                             <m.span
-                              layoutId="nav-indicator"
-                              className="absolute inset-0 rounded-full bg-white/12"
-                              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                              aria-hidden="true"
+                              layoutId="nav-stamp"
+                              className="absolute inset-0 rounded-lg border-[1.5px] border-brand outline-1 -outline-offset-4 outline-brand/45"
+                              style={{ rotate: -2 }}
+                              transition={{
+                                type: 'spring',
+                                stiffness: 320,
+                                damping: 26,
+                                mass: 0.8,
+                              }}
                             />
                           )}
-                          <span className="relative">{link.label}</span>
+                          <span className="relative block overflow-hidden leading-5">
+                            <span className="block transition-transform duration-500 ease-out-expo group-hover:-translate-y-full motion-reduce:group-hover:translate-y-0">
+                              {link.label}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-0 translate-y-full transition-transform duration-500 ease-out-expo group-hover:translate-y-0 motion-reduce:hidden"
+                            >
+                              {link.label}
+                            </span>
+                          </span>
                         </a>
-                      </li>
+                      </m.li>
                     )
                   })}
                 </ul>
               </nav>
 
-              <div className="hidden lg:block">
-                <a href={navCta.href} className={buttonClasses('primary')}>
+              <div className="relative flex items-center gap-2.5">
+                <m.div variants={toggleVariants}>
+                  <ThemeToggle />
+                </m.div>
+
+                <m.a
+                  variants={stampVariants}
+                  href={navCta.href}
+                  className={`${buttonClasses('primary', 'sm')} max-lg:hidden`}
+                >
                   {navCta.label}
                   <Icon name="arrow" className={buttonArrowClasses} />
-                </a>
-              </div>
+                </m.a>
 
-              <button
-                type="button"
-                aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                onClick={() => setMenuOpen((open) => !open)}
-                className="relative grid size-12 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/6 text-white backdrop-blur-md transition-transform duration-200 ease-out-quart active:scale-95 lg:hidden"
-              >
-                <AnimatePresence initial={false} mode="wait">
-                  <m.span
-                    key={menuOpen ? 'close' : 'menu'}
-                    className="grid place-items-center"
-                    initial={{ opacity: 0, rotate: -90 }}
-                    animate={{ opacity: 1, rotate: 0 }}
-                    exit={{ opacity: 0, rotate: 90 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <Icon name={menuOpen ? 'close' : 'menu'} className="size-6" />
-                  </m.span>
-                </AnimatePresence>
-              </button>
-            </div>
-          </m.header>
+                <m.button
+                  variants={toggleVariants}
+                  type="button"
+                  aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-menu"
+                  onClick={() => setMenuOpen((open) => !open)}
+                  className="relative grid size-12 cursor-pointer place-items-center rounded-full border border-ink/12 bg-paper text-ink transition-transform duration-200 ease-out-quart active:scale-95 lg:hidden"
+                >
+                  <AnimatePresence initial={false} mode="wait">
+                    <m.span
+                      key={menuOpen ? 'close' : 'menu'}
+                      className="grid place-items-center"
+                      initial={{ opacity: 0, rotate: -90 }}
+                      animate={{ opacity: 1, rotate: 0 }}
+                      exit={{ opacity: 0, rotate: 90 }}
+                      transition={{ duration: 0.18 }}
+                    >
+                      <Icon name={menuOpen ? 'close' : 'menu'} className="size-6" />
+                    </m.span>
+                  </AnimatePresence>
+                </m.button>
+              </div>
+            </m.div>
+          </header>
 
           <AnimatePresence>
             {menuOpen && (
@@ -243,11 +341,16 @@ export default function Nav({ logo }: NavProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu principal"
-                className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-ink px-5 pt-(--nav-height) pb-8 lg:hidden"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-cream px-5 pt-(--nav-height) pb-8 lg:hidden"
+                initial={{ clipPath: `circle(0% at ${menuOrigin})` }}
+                animate={{
+                  clipPath: `circle(150% at ${menuOrigin})`,
+                  transition: { duration: 0.85, ease: easeOutExpo },
+                }}
+                exit={{
+                  clipPath: `circle(0% at ${menuOrigin})`,
+                  transition: { duration: 0.45, ease: [0.7, 0, 0.84, 0] },
+                }}
               >
                 <nav aria-label="Menu principal" className="mt-6 flex flex-1 flex-col">
                   <m.ul
@@ -260,16 +363,16 @@ export default function Nav({ logo }: NavProps) {
                       <m.li
                         key={link.href}
                         variants={sheetItemVariants}
-                        className="border-b border-white/10"
+                        className="border-b border-ink/10"
                       >
                         <a
                           href={link.href}
                           onClick={handleSheetNavigate}
                           data-autofocus={index === 0 ? '' : undefined}
-                          className="flex items-center justify-between py-5 text-3xl font-semibold tracking-tight text-white"
+                          className="flex items-center justify-between py-5 text-3xl font-semibold tracking-tight text-ink"
                         >
                           {link.label}
-                          <Icon name="arrow" className="size-5 text-white/50" />
+                          <Icon name="arrow" className="size-5 text-accent" />
                         </a>
                       </m.li>
                     ))}
@@ -290,7 +393,7 @@ export default function Nav({ logo }: NavProps) {
                     {navCta.label}
                     <Icon name="arrow" className={buttonArrowClasses} />
                   </a>
-                  <p className="text-center text-sm text-white/60">{contact.hours.display}</p>
+                  <p className="text-center text-sm text-graphite">{contact.hours.display}</p>
                 </m.div>
               </m.div>
             )}

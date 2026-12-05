@@ -1,9 +1,28 @@
+import { buttonClasses } from '@/components/button-styles'
+
 export const controlClasses =
-  'w-full rounded-[14px] border border-stone bg-cream px-[18px] pt-[26px] pb-[10px] text-[15px] leading-6 text-ink outline-none transition-[border-color,box-shadow] duration-200 ease-out-quart focus:border-brand focus:shadow-[0_0_0_4px_rgba(214,41,46,0.12)] aria-invalid:border-brand'
+  'min-h-14 w-full rounded-none border-0 border-b border-ink/20 bg-transparent px-0 pt-6 pb-2 text-base leading-6 text-ink outline-none transition-[border-color] duration-200 ease-out-quart placeholder:text-graphite/45 hover:border-ink/40 focus:border-ink/40 aria-invalid:border-brand'
+
+export const perforatedTopClasses =
+  '[mask-image:radial-gradient(circle_at_50%_0,transparent_4px,#000_4.5px)] [mask-position:center_top] [mask-repeat:repeat-x] [mask-size:14px_100%]'
 
 export const labelBaseClasses =
-  'pointer-events-none absolute top-[17px] left-[18px] origin-left text-[15px] leading-6 text-graphite transition-[translate,scale,color] duration-200 ease-out-quart'
+  'pointer-events-none absolute top-1 left-0 font-mono text-[10px] leading-4 tracking-[0.16em] text-graphite uppercase transition-colors duration-200 ease-out-quart'
 
-export const labelFloatedClasses = '-translate-y-2.5 scale-[0.82]'
+export const peerLabelClasses = `${labelBaseClasses} peer-focus:text-accent peer-aria-invalid:text-accent`
 
-export const peerLabelClasses = `${labelBaseClasses} peer-focus:-translate-y-2.5 peer-focus:scale-[0.82] peer-focus:text-brand peer-not-placeholder-shown:-translate-y-2.5 peer-not-placeholder-shown:scale-[0.82]`
+export const focusLineClasses =
+  'pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand transition-[scale] duration-300 ease-out-quart motion-reduce:transition-none'
+
+export const peerFocusLineClasses = `${focusLineClasses} scale-x-0 peer-focus:scale-x-100 peer-aria-invalid:scale-x-100`
+
+export const microLabelClasses = 'font-mono text-[10px] tracking-[0.16em] text-graphite uppercase'
+
+export const primaryActionClasses = `${buttonClasses('primary')} active:shadow-[inset_0_3px_0_rgba(23,20,26,0.22)]`
+
+export const quietActionClasses =
+  'group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-1 text-[15px] font-semibold text-graphite transition-colors duration-200 ease-out-quart hover:text-ink disabled:cursor-not-allowed disabled:opacity-50'
+
+export const actionRowClasses = 'flex flex-wrap-reverse items-center gap-x-4 gap-y-3'
+
+export const primaryPlacementClasses = 'ml-auto max-sm:grow'

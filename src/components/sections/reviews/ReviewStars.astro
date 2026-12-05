@@ -1,0 +1,26 @@
+---
+import { ReviewStar } from '@/components/sections/reviews/ReviewStar'
+import { googleProfile } from '@/data/reviews'
+import { cssVariable } from '@/lib/css-variable'
+
+interface Props {
+  starClass: string
+  class?: string
+  popOrder?: number
+}
+
+const { starClass, class: className, popOrder } = Astro.props
+const stars = Array.from({ length: googleProfile.rating }, (_, index) => index)
+---
+
+<span aria-hidden="true" class:list={['flex text-accent', className]}>
+  {stars.map((star) => (
+    <span
+      data-motion={popOrder === undefined ? undefined : 'pop'}
+      style={popOrder === undefined ? undefined : cssVariable('--i', popOrder + star)}
+      class="flex"
+    >
+      <ReviewStar className={starClass} />
+    </span>
+  ))}
+</span>

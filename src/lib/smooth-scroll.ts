@@ -54,12 +54,33 @@ function handleAnchorClick(event: MouseEvent): void {
   }
 }
 
+function isReload(): boolean {
+  const [entry] = performance.getEntriesByType('navigation')
+
+  return entry instanceof PerformanceNavigationTiming && entry.type === 'reload'
+}
+
+function returnToTopOnReload(): void {
+  history.scrollRestoration = 'manual'
+
+  if (!isReload()) {
+    return
+  }
+
+  if (location.hash) {
+    history.replaceState(null, '', `${location.pathname}${location.search}`)
+  }
+
+  window.scrollTo(0, 0)
+}
+
 export function initSmoothScroll(): void {
   if (initialized) {
     return
   }
 
   initialized = true
+  returnToTopOnReload()
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 

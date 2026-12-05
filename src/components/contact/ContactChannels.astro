@@ -35,51 +35,63 @@ const channels: Channel[] = [
   },
   {
     icon: 'clock',
-    label: 'Horário de atendimento',
+    label: 'Horário',
     value: contact.hours.display,
   },
 ]
 
 const rowClasses =
-  'group flex items-center gap-4 rounded-[20px] border border-stone bg-white py-4 pr-5 pl-4 transition-[border-color,box-shadow] duration-300 ease-out-quart'
-const linkRowClasses = 'hover:border-brand/40 hover:shadow-[0_12px_28px_-16px_rgba(215,40,47,0.35)]'
+  'group flex items-center gap-4 px-5 py-4 transition-colors duration-300 ease-out-quart'
+const linkRowClasses = 'hover:bg-blush focus-visible:bg-blush focus-visible:-outline-offset-2'
 ---
 
-<ul class="flex flex-col gap-3">
-  {channels.map(({ icon, label, value, href, external }) => {
-    const content = (
-      <>
-        <span class="flex shrink-0 rounded-[14px] bg-blush p-3 text-brand transition-transform duration-300 ease-out-quart group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0">
-          <Icon name={icon} class="size-[22px]" />
-        </span>
-        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span class="text-[13px] text-graphite">{label}</span>
-          <span class="text-[17px] font-semibold break-words text-ink">{value}</span>
-        </span>
-        {href && (
-          <Icon
-            name="arrow"
-            class="size-5 shrink-0 text-ink transition-[transform,color] duration-300 ease-out-quart group-hover:translate-x-1.5 group-hover:text-brand motion-reduce:group-hover:translate-x-0"
-          />
-        )}
-      </>
-    )
+<div
+  data-motion="deal"
+  style="--i: 6"
+  class="overflow-hidden rounded-2xl border border-stone bg-paper shadow-[0_24px_40px_-24px_rgba(23,20,26,0.18)]"
+>
+  <div class="flex items-center justify-between gap-4 border-b border-stone px-5 py-3 font-mono text-[11px] tracking-[0.14em] text-graphite uppercase">
+    <span>{contact.companyName}</span>
+    <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-brand"></span>
+  </div>
+  <ul class="divide-y divide-stone">
+    {channels.map(({ icon, label, value, href, external }, index) => {
+      const content = (
+        <>
+          <span class="flex shrink-0 rounded-lg bg-blush p-2.5 text-accent transition-transform duration-300 ease-out-quart group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0">
+            <Icon name={icon} class="size-5" />
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="font-mono text-[11px] tracking-[0.14em] text-graphite uppercase">
+              {label}
+            </span>
+            <span class="text-[17px] font-semibold break-words text-ink">{value}</span>
+          </span>
+          {href && (
+            <Icon
+              name="arrow"
+              class="size-5 shrink-0 text-ink transition-[transform,color] duration-300 ease-out-quart group-hover:translate-x-1.5 group-hover:text-accent motion-reduce:group-hover:translate-x-0"
+            />
+          )}
+        </>
+      )
 
-    return (
-      <li>
-        {href ? (
-          <a
-            href={href}
-            target={external ? '_blank' : undefined}
-            rel={external ? 'noopener noreferrer' : undefined}
-            class:list={[rowClasses, linkRowClasses]}
-          >
-            {content}
-          </a>
-        ) : (
-          <div class={rowClasses}>{content}</div>
-        )}
-      </li>
-    )
-  })}
-</ul>
+      return (
+        <li data-motion="slide" style={`--i: ${7 + index}`}>
+          {href ? (
+            <a
+              href={href}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+              class:list={[rowClasses, linkRowClasses]}
+            >
+              {content}
+            </a>
+          ) : (
+            <div class={rowClasses}>{content}</div>
+          )}
+        </li>
+      )
+    })}
+  </ul>
+</div>

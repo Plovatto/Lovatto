@@ -1,0 +1,197 @@
+---
+import ReviewNote from '@/components/sections/reviews/ReviewNote.astro'
+import { reviews } from '@/data/reviews'
+import { cssVariable } from '@/lib/css-variable'
+import { rotateList } from '@/lib/reviews'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const tilts = ['-1.4deg', '0.9deg', '-0.6deg', '1.3deg', '-1deg', '0.5deg', '1.5deg']
+const copies = [0, 1]
+
+const notes = reviews.map((review, index) => ({
+  review,
+  tilt: tilts[index % tilts.length] ?? '0deg',
+  blush: index % 3 === 1,
+}))
+
+const secondsPerNote = 9
+
+const columns = [
+  {
+    id: 'up',
+    notes,
+    duration: `${notes.length * secondsPerNote}s`,
+    direction: 'normal',
+    visibility: undefined,
+  },
+  {
+    id: 'down',
+    notes: rotateList(notes, Math.floor(notes.length / 2)),
+    duration: `${notes.length * secondsPerNote * 1.18}s`,
+    direction: 'reverse',
+    visibility: 'hidden sm:block',
+  },
+]
+---
+
+<div data-review-mural class:list={['review-mural relative flex min-w-0 flex-col', className]}>
+  <ul class="sr-only" aria-label="Avaliações de clientes no Google">
+    {reviews.map((review) => (
+      <li>
+        <ReviewNote review={review} />
+      </li>
+    ))}
+  </ul>
+  <div aria-hidden="true" class="mural-viewport">
+    <div class="mural-columns">
+      {columns.map((column) => (
+        <div class:list={['mural-column', column.visibility]}>
+          <div
+            class="mural-track"
+            data-direction={column.direction}
+            style={cssVariable('--mural-duration', column.duration)}
+          >
+            {copies.map(() => (
+              <div class="mural-copy">
+                {column.notes.map((note, index) => (
+                  <div
+                    data-motion="pin"
+                    style={cssVariable('--i', 7 + index)}
+                    class="w-[17rem] shrink-0 sm:w-auto motion-reduce:w-auto"
+                  >
+                    <ReviewNote {...note} />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .mural-viewport {
+    --mural-fade: to right;
+    --mural-shift-x: -50%;
+    --mural-shift-y: 0;
+
+    overflow: hidden;
+    padding-block: 1rem;
+    mask-image: linear-gradient(var(--mural-fade), transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .mural-track {
+    display: flex;
+    width: max-content;
+    animation: mural-drift var(--mural-duration, 64s) linear infinite;
+    animation-play-state: paused;
+    will-change: transform;
+  }
+
+  .mural-track[data-direction='reverse'] {
+    animation-direction: reverse;
+  }
+
+  .mural-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-inline-end: 1rem;
+  }
+
+  .review-mural[data-in-view='true'] .mural-track {
+    animation-play-state: running;
+  }
+
+  .review-mural:is(:hover, :focus-within) .mural-track {
+    animation-play-state: paused;
+  }
+
+  @media (width >= 40rem) {
+    .mural-viewport {
+      --mural-fade: to bottom;
+      --mural-shift-x: 0;
+      --mural-shift-y: -50%;
+
+      height: 30rem;
+      padding-block: 0;
+    }
+
+    .mural-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .mural-column {
+      padding-inline: 0.5rem;
+    }
+
+    .mural-track {
+      flex-direction: column;
+      width: auto;
+    }
+
+    .mural-copy {
+      flex-direction: column;
+      align-items: stretch;
+      padding-inline-end: 0;
+      padding-block-end: 1rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .mural-viewport {
+      height: 34rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mural-viewport {
+      --mural-fade: to bottom;
+
+      height: 26rem;
+    }
+
+    .mural-track {
+      flex-direction: column;
+      width: auto;
+      animation: none;
+      will-change: auto;
+    }
+
+    .mural-copy {
+      flex-direction: column;
+      align-items: stretch;
+      padding-inline-end: 0;
+      padding-block-end: 1rem;
+    }
+
+    .mural-copy + .mural-copy {
+      display: none;
+    }
+  }
+
+  @keyframes mural-drift {
+    to {
+      transform: translate3d(var(--mural-shift-x), var(--mural-shift-y), 0);
+    }
+  }
+</style>
+
+<script>
+  const mural = document.querySelector<HTMLElement>('[data-review-mural]')
+
+  if (mural) {
+    new IntersectionObserver(([entry]) => {
+      mural.dataset.inView = String(entry?.isIntersecting ?? false)
+    }).observe(mural)
+  }
+</script>

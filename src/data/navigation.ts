@@ -3,15 +3,25 @@ export interface NavLink {
   href: `#${string}`
 }
 
-export const navLinks: readonly NavLink[] = [
-  { label: 'Seguros', href: '#seguros' },
-  { label: 'Como funciona', href: '#como-funciona' },
-  { label: 'Por que a Lovatto', href: '#por-que' },
-  { label: 'Contato', href: '#contato' },
+export interface SectionLink extends NavLink {
+  clause: string
+}
+
+export const navLinks: readonly SectionLink[] = [
+  { label: 'Seguros', href: '#seguros', clause: '01' },
+  { label: 'Como funciona', href: '#como-funciona', clause: '02' },
+  { label: 'Por que a Lovatto', href: '#por-que', clause: '03' },
+  { label: 'Contato', href: '#contato', clause: '05' },
 ]
+
+const unlinkedClauses: Readonly<Partial<Record<string, string>>> = { duvidas: '04' }
 
 export function sectionId(link: NavLink): string {
   return link.href.slice(1)
+}
+
+export function clauseOf(id: string): string {
+  return navLinks.find((link) => sectionId(link) === id)?.clause ?? unlinkedClauses[id] ?? ''
 }
 
 export const navCta: NavLink = { label: 'Cotação grátis', href: '#contato' }

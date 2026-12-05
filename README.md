@@ -135,6 +135,22 @@ src/
 
 </details>
 
+## Quote e-mails
+
+The quote form sends an e-mail through a Google Apps Script web app that runs under the broker's Google account (no server and no app password). After sending, the visitor can also continue on WhatsApp. If the script is not configured or fails, the form keeps the data and offers to send it by WhatsApp instead.
+
+1. Go to [script.google.com](https://script.google.com) and create a new project.
+2. Paste the contents of [`apps-script/quote-mail.gs`](apps-script/quote-mail.gs) into it.
+3. In **Project Settings > Script properties**, add `RECIPIENT_EMAIL` with the address that receives the quotes.
+4. Click **Deploy > New deployment**, choose **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then deploy and authorize the script.
+5. Copy the web app URL (it ends in `/exec`).
+6. For local development, copy [`.env.example`](.env.example) to `.env` and set `PUBLIC_QUOTE_ENDPOINT` to that URL.
+7. For the deploy, add a GitHub repository variable named `PUBLIC_QUOTE_ENDPOINT` (**Settings > Secrets and variables > Actions > Variables**) with the same URL.
+
+After editing the script, create a new deployment version (**Deploy > Manage deployments > Edit > New version**) so the `/exec` URL runs the new code. Opening the URL in a browser returns `{"ok":true}` as a health check.
+
+Consumer Google accounts can send about 100 e-mail recipients per day with `MailApp` (1,500 for Google Workspace), according to the [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas) page. Check that page for the current limits.
+
 ## Deployment
 
 <details>

@@ -23,10 +23,14 @@ export const contact = {
     phone: '5554991763919',
   },
   email: 'simone@lovattocorretora.com.br',
-  susep: '[inserir]',
+  susep: '202069832',
+  technicalLead: {
+    name: 'Simone Lorandi Lovatto',
+    susep: '201069822',
+  },
   social: {
     facebook: '',
-    instagram: '',
+    instagram: 'https://www.instagram.com/lovattocorretora/',
   },
   address: {
     ...address,

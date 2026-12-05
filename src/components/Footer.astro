@@ -1,140 +1,75 @@
 ---
-import Icon from '@/components/icons/Icon.astro'
-import type { IconName } from '@/components/icons/icons'
 import Logo from '@/components/Logo.astro'
 import { contact } from '@/data/contact'
-import { insurances } from '@/data/insurances'
 import { whatsappUrl } from '@/lib/whatsapp'
 
-interface FooterLink {
+interface FooterContact {
   label: string
+  value: string
   href: string
-  external?: boolean
-}
-
-interface SocialLink {
-  label: string
-  icon: IconName
-  href: string
-}
-
-interface FooterColumn {
-  title: string
-  links: FooterLink[]
 }
 
 const year = new Date().getFullYear()
 
-const socialLinks: SocialLink[] = [
-  { label: 'Facebook', icon: 'facebook', href: contact.social.facebook },
-  { label: 'Instagram', icon: 'instagram', href: contact.social.instagram },
+const contacts: FooterContact[] = [
+  {
+    label: 'Endereço',
+    value: `${contact.address.street} · ${contact.address.district} · ${contact.address.city}/${contact.address.state}`,
+    href: contact.address.directionsUrl,
+  },
   {
     label: 'WhatsApp',
-    icon: 'whatsapp',
+    value: contact.whatsapp.display,
     href: whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage),
   },
-]
-
-const socials = socialLinks.filter((social) => social.href)
-
-const columns: FooterColumn[] = [
-  {
-    title: 'Seguros',
-    links: insurances.map(({ name }) => ({ label: name, href: '#seguros' })),
-  },
-  {
-    title: 'Lovatto',
-    links: [
-      { label: 'Como funciona', href: '#como-funciona' },
-      { label: 'Por que a Lovatto', href: '#por-que' },
-      { label: 'Contato', href: '#contato' },
-      { label: 'Política de privacidade', href: '#' },
-    ],
-  },
-  {
-    title: 'Fale conosco',
-    links: [
-      {
-        label: contact.whatsapp.display,
-        href: whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage),
-        external: true,
-      },
-      { label: contact.email, href: `mailto:${contact.email}` },
-      ...contact.address.lines.map((label) => ({
-        label,
-        href: contact.address.directionsUrl,
-        external: true,
-      })),
-      { label: contact.hours.display, href: '' },
-    ],
-  },
-]
+  { label: 'Instagram', value: '@lovattocorretora', href: contact.social.instagram },
+].filter((item) => item.href)
 ---
 
-<footer class="footer bg-ink text-white">
-  <div class="page-container pt-16 pb-30 lg:pt-20 lg:pb-10">
-    <div class="flex flex-col gap-12 lg:flex-row lg:justify-between">
-      <div class="flex flex-col items-start gap-5">
-        <Logo variant="negative" class="w-[13.35rem]" />
-        <p class="text-[0.9375rem]">Cuidamos de tudo que é importante para você.</p>
-        {socials.length > 0 && (
-          <ul class="flex gap-2.5">
-            {socials.map(({ label, icon, href }) => (
-              <li>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  class="footer-social grid size-11 place-items-center rounded-full border border-white/80 transition-colors duration-300 hover:border-brand hover:bg-brand focus-visible:border-brand focus-visible:bg-brand"
-                >
-                  <Icon name={icon} class="size-[1.125rem]" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div class="grid gap-10 sm:grid-cols-2 lg:flex lg:gap-12 xl:gap-[4.5rem]">
-        {columns.map(({ title, links }) => (
-          <nav
-            aria-label={title}
-            class="flex flex-col gap-3.5 lg:last:min-w-[17.5rem] xl:last:whitespace-nowrap"
-          >
-            <h2 class="text-[0.8125rem] font-bold tracking-[0.1em] uppercase">{title}</h2>
-            <ul class="flex flex-col gap-3.5 text-[0.9375rem]">
-              {links.map(({ label, href, external }) => (
-                <li>
-                  {href ? (
-                    <a
-                      href={href}
-                      class="footer-link"
-                      target={external ? '_blank' : undefined}
-                      rel={external ? 'noopener noreferrer' : undefined}
-                    >
-                      {label}
-                    </a>
-                  ) : (
-                    <span>{label}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
+<footer class="perforated-top bg-night text-white [--focus-ring:#f8f4ef]">
+  <div class="page-container flex flex-col gap-8 pt-12 pb-24 lg:gap-10 lg:pt-14 lg:pb-8">
+    <div
+      data-motion="rise"
+      class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-12"
+    >
+      <Logo variant="negative" class="w-[10.5rem] shrink-0" />
+      <ul class="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:gap-x-10 lg:justify-end">
+        {contacts.map(({ label, value, href }) => (
+          <li class="flex flex-col gap-1.5">
+            <span class="font-mono text-[11px] tracking-[0.14em] text-white/60 uppercase">
+              {label}
+            </span>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-link self-start text-[0.9375rem]"
+            >
+              {value}
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
 
-    <hr class="my-10 border-0 border-t border-white/80 lg:mt-14" />
+    <hr data-motion="rule" class="border-0 border-t border-white/12" />
 
-    <div class="flex flex-col gap-3 text-[0.8125rem] lg:flex-row lg:justify-between">
+    <div
+      data-motion="rise"
+      style="--i: 1"
+      class="flex flex-col gap-4 font-mono text-[11px] leading-relaxed tracking-[0.04em] text-white/60 lg:flex-row lg:items-start lg:justify-between lg:gap-12"
+    >
       <p>
-        © {year} {contact.companyName} · Todos os direitos reservados
+        © {year} {contact.companyName}
       </p>
-      <p>
-        CNPJ {contact.cnpj} · Registro SUSEP nº {contact.susep}
-      </p>
+      <div class="flex flex-col gap-1 lg:items-end lg:text-right">
+        <p>
+          CNPJ {contact.cnpj} · SUSEP nº {contact.susep}
+        </p>
+        <p>
+          Responsável técnica: {contact.technicalLead.name} · SUSEP {contact.technicalLead.susep}
+        </p>
+      </div>
     </div>
   </div>
 </footer>
@@ -161,27 +96,5 @@ const columns: FooterColumn[] = [
   .footer-link:hover::after,
   .footer-link:focus-visible::after {
     transform: scaleX(1);
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .footer :global(.logo-mark) {
-        animation: footer-mark-reveal linear both;
-        animation-timeline: view();
-        animation-range: entry 10% entry 90%;
-      }
-
-      @keyframes footer-mark-reveal {
-        from {
-          clip-path: inset(100% 0 0 0);
-          opacity: 0;
-        }
-
-        to {
-          clip-path: inset(0 0 0 0);
-          opacity: 1;
-        }
-      }
-    }
   }
 </style>

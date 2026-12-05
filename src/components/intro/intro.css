@@ -1,0 +1,94 @@
+.intro {
+  display: none;
+}
+
+html[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+}
+
+html[data-intro='done'] .intro {
+  pointer-events: none;
+  animation: intro-dismiss 0.24s var(--ease-out-quart) forwards;
+}
+
+.intro-sheet {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-logo {
+  position: relative;
+  width: min(72vw, 24rem);
+}
+
+.intro-word {
+  transform-origin: 0 0;
+  animation: intro-word-draw 0.85s var(--ease-out-expo) 0.05s both;
+}
+
+.intro-mark .logo-mark,
+html[data-intro='done'] [data-intro-logo] .logo-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.intro-mark .logo-mark {
+  animation: intro-mark-stamp 0.6s var(--ease-out-back) 0.3s both;
+}
+
+html[data-intro='done'] [data-intro-logo] .logo-mark {
+  animation: intro-mark-stamp 0.55s var(--ease-out-back) 0.12s both;
+}
+
+.intro-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.intro-card-flat {
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand);
+}
+
+@keyframes intro-word-draw {
+  from {
+    clip-path: inset(0% 100% 0% 0%);
+    transform: translateX(-12px);
+  }
+
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+    transform: translateX(0);
+  }
+}
+
+@keyframes intro-mark-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-14deg);
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes intro-dismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
