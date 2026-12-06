@@ -1,8 +1,10 @@
 # Contributing
 
+Everyone taking part in this project is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Reporting issues
 
-Open an [issue](https://github.com/Plovatto/LovattoCorretora/issues) describing the problem, the steps to reproduce it, and the expected behavior. Security issues must be reported through the [security policy](SECURITY.md).
+Open an [issue](https://github.com/Plovatto/Lovatto/issues) describing the problem, the steps to reproduce it, and the expected behavior. Security issues must be reported through the [security policy](SECURITY.md).
 
 ## Submitting changes
 
