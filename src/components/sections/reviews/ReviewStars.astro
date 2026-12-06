@@ -14,13 +14,13 @@ const stars = Array.from({ length: googleProfile.rating }, (_, index) => index)
 ---
 
 <span aria-hidden="true" class:list={['flex text-accent', className]}>
-  {stars.map((star) => (
-    <span
-      data-motion={popOrder === undefined ? undefined : 'pop'}
-      style={popOrder === undefined ? undefined : cssVariable('--i', popOrder + star)}
-      class="flex"
-    >
+  {stars.map((star) =>
+    popOrder === undefined ? (
       <ReviewStar className={starClass} />
-    </span>
-  ))}
+    ) : (
+      <span data-motion="pop" style={cssVariable('--i', popOrder + star)} class="flex">
+        <ReviewStar className={starClass} />
+      </span>
+    ),
+  )}
 </span>

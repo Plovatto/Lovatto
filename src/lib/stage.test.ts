@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isStage, nextStage, resolveDeparture, resolveStage } from '@/lib/stage'
+import { isPassedInFlight, isStage, nextStage, resolveDeparture, resolveStage } from '@/lib/stage'
 
 describe('resolveStage', () => {
   it('is in while the section overlaps the middle band or is mostly visible', () => {
@@ -62,5 +62,28 @@ describe('isStage', () => {
     expect(isStage('out-below')).toBe(true)
     expect(isStage('out')).toBe(false)
     expect(isStage(undefined)).toBe(false)
+  })
+})
+
+describe('isPassedInFlight', () => {
+  const flight = { from: 0, to: 6000, viewportHeight: 800 }
+
+  it('includes a section the scroll crosses on the way down', () => {
+    expect(isPassedInFlight({ top: 2400, bottom: 3200, ...flight })).toBe(true)
+  })
+
+  it('includes a section that ends up on screen at the destination', () => {
+    expect(isPassedInFlight({ top: 6500, bottom: 7000, ...flight })).toBe(true)
+  })
+
+  it('leaves out sections beyond the destination screen', () => {
+    expect(isPassedInFlight({ top: 6800, bottom: 7600, ...flight })).toBe(false)
+  })
+
+  it('works the same way when flying up', () => {
+    const upward = { from: 6000, to: 0, viewportHeight: 800 }
+
+    expect(isPassedInFlight({ top: 2400, bottom: 3200, ...upward })).toBe(true)
+    expect(isPassedInFlight({ top: 6900, bottom: 7600, ...upward })).toBe(false)
   })
 })

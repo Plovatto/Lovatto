@@ -2,13 +2,13 @@ import { AnimatePresence, LazyMotion, MotionConfig, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 
 import { useMenuOpen } from '@/components/hooks/useMenuOpen'
+import { useScrolledPast } from '@/components/hooks/useScrolledPast'
 import { Icon } from '@/components/icons/Icon'
 import { easeOutExpo } from '@/components/motion/easing'
 import { loadMaxFeatures } from '@/components/motion/loadFeatures'
 import { contact } from '@/data/contact'
 import { CopyProvider, type IslandCopy, useCopyValue, useUi } from '@/i18n/CopyProvider'
 import { formatCopy } from '@/i18n/format'
-import { hasScrolledPast } from '@/lib/scroll'
 import { whatsappUrl } from '@/lib/whatsapp'
 
 const collapseDelay = 1000
@@ -30,7 +30,7 @@ function WhatsAppFabBody() {
   const ui = useUi()
   const message = useCopyValue('whatsappMessage', contact.whatsapp.defaultMessage)
   const copyValues = { name: contact.brokerFirstName }
-  const [scrolled, setScrolled] = useState(false)
+  const scrolled = useScrolledPast(0.8)
   const [overContact, setOverContact] = useState(false)
   const [expanded, setExpanded] = useState(true)
   const menuOpen = useMenuOpen()
@@ -56,34 +56,29 @@ function WhatsAppFabBody() {
   }, [])
 
   useEffect(() => {
-    let frame = 0
     let timer: number | undefined
+    let collapsed = false
 
-    function update() {
-      frame = 0
-      setScrolled(hasScrolledPast(window.scrollY, window.innerHeight, 0.8))
-    }
-
-    function schedule() {
-      if (!frame) {
-        frame = requestAnimationFrame(update)
-      }
+    function expand() {
+      collapsed = false
+      setExpanded(true)
     }
 
     function handleScroll() {
-      schedule()
-      setExpanded(false)
+      if (!collapsed) {
+        collapsed = true
+        setExpanded(false)
+      }
+
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setExpanded(true), collapseDelay)
+      timer = window.setTimeout(expand, collapseDelay)
     }
 
-    schedule()
     window.addEventListener('scroll', handleScroll, { passive: true })
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
       window.clearTimeout(timer)
-      cancelAnimationFrame(frame)
     }
   }, [])
 

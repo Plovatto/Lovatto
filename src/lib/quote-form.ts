@@ -31,7 +31,7 @@ export interface QuoteValues {
   extras: Readonly<Record<string, string>>
 }
 
-export type QuoteField = 'name' | 'phone' | 'insurance' | 'extras' | 'message' | 'consent'
+export type QuoteField = keyof QuoteValues
 export type QuoteErrors = Partial<Record<QuoteField, string>>
 
 export interface QuoteStep {

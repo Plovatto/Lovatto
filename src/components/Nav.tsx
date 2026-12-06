@@ -7,7 +7,7 @@ import {
   useReducedMotion,
   useScroll,
 } from 'motion/react'
-import { type FocusEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type FocusEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { buttonArrowClasses, buttonClasses } from '@/components/button-styles'
 import {
@@ -15,7 +15,7 @@ import {
   contactLinkChannels,
 } from '@/components/contact/contact-channels'
 import { useFocusTrap } from '@/components/hooks/useFocusTrap'
-import { useIntroState } from '@/components/hooks/useIntroState'
+import { useScrolledPast } from '@/components/hooks/useScrolledPast'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Icon } from '@/components/icons/Icon'
 import { easeOutExpo } from '@/components/motion/easing'
@@ -29,59 +29,12 @@ import {
 } from '@/data/navigation'
 import { CopyProvider, type IslandCopy, useCopyValue, useLocale, useUi } from '@/i18n/CopyProvider'
 import { localeSettings } from '@/i18n/locales'
+import { cssVariable } from '@/lib/css-variable'
+import { desktopQuery } from '@/lib/media'
 import { announceMenu } from '@/lib/menu'
-import { hasScrolledPast } from '@/lib/scroll'
 import { resolveActiveSection } from '@/lib/scrollspy'
 import { startScrolling, stopScrolling } from '@/lib/smooth-scroll'
-
-const introVariants: Variants = {
-  hidden: {},
-  visible: { transition: { delayChildren: 0.15, staggerChildren: 0.07 } },
-}
-
-const logoVariants: Variants = {
-  hidden: { clipPath: 'inset(0% 100% 0% 0%)', x: -12 },
-  visible: {
-    clipPath: 'inset(0% 0% 0% 0%)',
-    x: 0,
-    transition: { duration: 1.1, ease: easeOutExpo, delay: 0.1 },
-  },
-  landed: {
-    clipPath: 'inset(0% 0% 0% 0%)',
-    x: 0,
-    transition: { duration: 0 },
-  },
-}
-
-const linkVariants: Variants = {
-  hidden: { opacity: 0, y: -22, filter: 'blur(6px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.8, ease: easeOutExpo },
-  },
-}
-
-const toggleVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.4, rotate: -120 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    rotate: 0,
-    transition: { type: 'spring', stiffness: 260, damping: 18 },
-  },
-}
-
-const stampVariants: Variants = {
-  hidden: { opacity: 0, scale: 1.35, rotate: -8 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    rotate: 0,
-    transition: { type: 'spring', stiffness: 420, damping: 17, mass: 0.9 },
-  },
-}
+import '@/styles/nav.css'
 
 const panelTransition = { duration: 0.7, ease: easeOutExpo }
 
@@ -157,41 +110,14 @@ function NavBody({ logo }: NavProps) {
   const reduceMotion = useReducedMotion()
   const homePath = localeSettings[useLocale()].homePath
   const rootRef = useRef<HTMLDivElement>(null)
-  const [solid, setSolid] = useState(false)
+  const solid = useScrolledPast(0.02)
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
   const { scrollYProgress } = useScroll()
-  const intro = useIntroState()
-  const introPending = intro === 'pending'
-  const logoState = introPending ? 'hidden' : intro === 'done' ? 'landed' : 'visible'
+  const toggleOrder = navLinks.length
 
-  const closeMenu = useCallback(() => setMenuOpen(false), [])
-
-  useFocusTrap(rootRef, menuOpen, closeMenu)
-
-  useEffect(() => {
-    let frame = 0
-
-    function update() {
-      frame = 0
-      setSolid(hasScrolledPast(window.scrollY, window.innerHeight, 0.02))
-    }
-
-    function handleScroll() {
-      if (!frame) {
-        frame = requestAnimationFrame(update)
-      }
-    }
-
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
+  useFocusTrap(rootRef, menuOpen, () => setMenuOpen(false))
 
   useEffect(() => {
     const sections = navLinks
@@ -235,7 +161,7 @@ function NavBody({ logo }: NavProps) {
   }, [menuOpen])
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 64rem)')
+    const desktop = window.matchMedia(desktopQuery)
 
     function handleChange(event: MediaQueryListEvent) {
       if (event.matches) {
@@ -286,12 +212,7 @@ function NavBody({ logo }: NavProps) {
                 style={{ scaleX: scrollYProgress }}
               />
             </m.div>
-            <m.div
-              variants={introVariants}
-              initial="hidden"
-              animate={introPending ? 'hidden' : 'visible'}
-              className="relative page-container flex h-(--nav-height) items-center justify-between gap-6"
-            >
+            <div className="relative page-container flex h-(--nav-height) items-center justify-between gap-6">
               <m.a
                 href={homePath}
                 aria-label={ui.nav.home}
@@ -300,24 +221,17 @@ function NavBody({ logo }: NavProps) {
                 transition={panelTransition}
                 data-intro-logo
               >
-                <m.span
-                  variants={logoVariants}
-                  initial="hidden"
-                  animate={logoState}
-                  className="block"
-                >
-                  {logo}
-                </m.span>
+                <span className="nav-logo-draw block">{logo}</span>
               </m.a>
 
               <nav aria-label={ui.nav.primary} className="relative hidden lg:block">
                 <ul className="flex items-center gap-1" onPointerLeave={() => setHoveredId(null)}>
-                  {navLinks.map((link) => {
+                  {navLinks.map((link, index) => {
                     const id = sectionId(link)
                     const highlighted = highlightedId === id
 
                     return (
-                      <m.li key={id} variants={linkVariants}>
+                      <li key={id} className="nav-drop" style={cssVariable('--i', index)}>
                         <a
                           href={link.href}
                           aria-current={activeId === id ? 'location' : undefined}
@@ -354,34 +268,34 @@ function NavBody({ logo }: NavProps) {
                             </span>
                           </span>
                         </a>
-                      </m.li>
+                      </li>
                     )
                   })}
                 </ul>
               </nav>
 
               <div className="relative flex items-center gap-2.5">
-                <m.div variants={toggleVariants}>
+                <div className="nav-spin" style={cssVariable('--i', toggleOrder)}>
                   <ThemeToggle />
-                </m.div>
+                </div>
 
-                <m.a
-                  variants={stampVariants}
+                <a
                   href={navCta.href}
-                  className={`${buttonClasses('primary', 'sm')} max-lg:hidden`}
+                  className={`nav-stamp ${buttonClasses('primary', 'sm')} max-lg:hidden`}
+                  style={cssVariable('--i', toggleOrder + 1)}
                 >
                   {navCta.label}
                   <Icon name="arrow" className={buttonArrowClasses} />
-                </m.a>
+                </a>
 
-                <m.button
-                  variants={toggleVariants}
+                <button
                   type="button"
                   aria-label={menuOpen ? ui.nav.closeMenu : ui.nav.openMenu}
                   aria-expanded={menuOpen}
                   aria-controls="mobile-menu"
                   onClick={() => setMenuOpen((open) => !open)}
-                  className="relative grid size-12 cursor-pointer place-items-center rounded-full border border-ink/12 bg-paper text-ink transition-transform duration-200 ease-out-quart active:scale-95 lg:hidden"
+                  className="nav-spin relative grid size-12 cursor-pointer place-items-center rounded-full border border-ink/12 bg-paper text-ink transition-transform duration-200 ease-out-quart active:scale-95 lg:hidden"
+                  style={cssVariable('--i', toggleOrder + 2)}
                 >
                   <AnimatePresence initial={false} mode="wait">
                     <m.span
@@ -395,9 +309,9 @@ function NavBody({ logo }: NavProps) {
                       <Icon name={menuOpen ? 'close' : 'menu'} className="size-6" />
                     </m.span>
                   </AnimatePresence>
-                </m.button>
+                </button>
               </div>
-            </m.div>
+            </div>
           </header>
 
           <AnimatePresence>

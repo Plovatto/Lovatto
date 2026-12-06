@@ -1,0 +1,79 @@
+@media (prefers-reduced-motion: no-preference) {
+  .nav-logo-draw {
+    animation: nav-logo-draw 1.1s var(--ease-out-expo) 0.1s backwards;
+  }
+
+  .nav-drop {
+    animation: nav-drop 0.8s var(--ease-out-expo) calc(0.15s + var(--i, 0) * 0.07s) backwards;
+  }
+
+  .nav-spin {
+    animation: nav-spin 0.6s var(--ease-out-back) calc(0.15s + var(--i, 0) * 0.07s) backwards;
+  }
+
+  .nav-stamp {
+    animation: nav-stamp 0.5s var(--ease-out-back) calc(0.15s + var(--i, 0) * 0.07s) backwards;
+  }
+
+  html:is([data-intro='intro'], [data-intro='reveal']) :is(.nav-drop, .nav-spin, .nav-stamp) {
+    animation-play-state: paused;
+  }
+
+  html[data-intro] .nav-logo-draw {
+    animation: none;
+  }
+}
+
+html:is([data-intro='intro'], [data-intro='reveal']) .nav-logo-draw {
+  clip-path: inset(0% 100% 0% 0%);
+}
+
+@keyframes nav-logo-draw {
+  from {
+    clip-path: inset(0% 100% 0% 0%);
+    transform: translateX(-12px);
+  }
+
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+    transform: translateX(0);
+  }
+}
+
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-22px);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes nav-spin {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-120deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes nav-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-8deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}

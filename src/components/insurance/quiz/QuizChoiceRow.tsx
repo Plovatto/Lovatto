@@ -36,6 +36,7 @@ export function QuizChoiceRow({
   return (
     <m.label
       data-active={checked}
+      tabIndex={-1}
       whileTap={{ scale: 0.985 }}
       transition={quizRowSpring}
       className="group relative flex min-h-16 cursor-pointer items-center gap-3 border-b border-ink/15 py-3 pr-2 pl-4 transition-colors duration-300 ease-out-quart select-none hover:bg-ink/[0.035] has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-brand data-[active=true]:bg-brand/[0.06]"

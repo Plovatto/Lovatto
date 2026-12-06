@@ -21,32 +21,34 @@
   --hero-blur: 10px;
 
   animation:
-    hero-line-set 1.1s var(--ease-out-expo) var(--delay, 0ms) both,
-    hero-focus calc(1.1s * var(--stage-filter-share)) var(--ease-out-expo) var(--delay, 0ms) both;
+    hero-line-set 1.1s var(--ease-out-expo) var(--delay, 0ms) backwards,
+    hero-focus calc(1.1s * var(--stage-filter-share)) var(--ease-out-expo) var(--delay, 0ms)
+      backwards;
 }
 
 .hero:not([data-stage]) .hero-ink {
-  animation: hero-ink-write 0.85s var(--ease-in-out-quint) 0.8s both;
+  animation: hero-ink-write 0.85s var(--ease-in-out-quint) 0.8s backwards;
 }
 
 .hero:not([data-stage]) .hero-pen path {
-  animation: hero-pen-draw 0.7s var(--ease-out-quart) 1.5s both;
+  animation: hero-pen-draw 0.7s var(--ease-out-quart) 1.5s backwards;
 }
 
 .hero:not([data-stage]) .hero-enter {
   --hero-blur: 8px;
 
   animation:
-    hero-rise 0.9s var(--ease-out-expo) var(--delay, 0ms) both,
-    hero-focus calc(0.9s * var(--stage-filter-share)) var(--ease-out-expo) var(--delay, 0ms) both;
+    hero-rise 0.9s var(--ease-out-expo) var(--delay, 0ms) backwards,
+    hero-focus calc(0.9s * var(--stage-filter-share)) var(--ease-out-expo) var(--delay, 0ms)
+      backwards;
 }
 
 .hero:not([data-stage]) .hero-card-drop {
-  animation: hero-card-deal 1.05s var(--ease-out-expo) calc(0.5s + var(--i, 0) * 0.16s) both;
+  animation: hero-card-deal 1.05s var(--ease-out-expo) calc(0.5s + var(--i, 0) * 0.16s) backwards;
 }
 
 .hero:not([data-stage]) .hero-type {
-  animation: hero-type 0.55s steps(24, end) var(--delay, 0ms) both;
+  animation: hero-type 0.55s steps(24, end) var(--delay, 0ms) backwards;
 }
 
 html[data-intro='intro'] .hero:not([data-stage]) * {

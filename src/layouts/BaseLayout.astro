@@ -1,4 +1,7 @@
 ---
+import sansFontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url'
+import serifFontUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url'
+
 import CustomCursor from '@/components/CustomCursor'
 import Intro from '@/components/intro/Intro.astro'
 import Logo from '@/components/Logo.astro'
@@ -9,6 +12,7 @@ import { copyFor, islandProps } from '@/i18n/copy'
 import { alternateLinks, localeSettings, locales } from '@/i18n/locales'
 import { firstScreenEndId, holdFirstPaint } from '@/lib/first-paint'
 import { endIntro, introConfig, openIntroGate, shouldPlayIntro } from '@/lib/intro'
+import { finePointerQuery } from '@/lib/media'
 import { buildInsuranceAgencyJsonLd, serializeJsonLd } from '@/lib/structured-data'
 import { themeColors, themeStorageKey } from '@/lib/theme'
 import '@/styles/global.css'
@@ -34,6 +38,9 @@ const firstPaintGate = `(${String(holdFirstPaint)})(${JSON.stringify(firstScreen
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {[sansFontUrl, serifFontUrl].map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={themeColors.light} />
@@ -98,7 +105,7 @@ const firstPaintGate = `(${String(holdFirstPaint)})(${JSON.stringify(firstScreen
     </Nav>
     <slot />
     <WhatsAppFab client:idle {...islandProps(page, ['whatsappFab'], ['whatsappMessage'])} />
-    <CustomCursor client:only="react" {...islandProps(page, ['cursor'])} />
+    <CustomCursor client:media={finePointerQuery} {...islandProps(page, ['cursor'])} />
     <script>
       import { initSmoothScroll } from '@/lib/smooth-scroll'
       import { initStage } from '@/lib/stage'
