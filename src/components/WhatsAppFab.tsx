@@ -1,4 +1,4 @@
-import { AnimatePresence, LazyMotion, MotionConfig, m } from 'motion/react'
+import { LazyMotion, MotionConfig, m } from 'motion/react'
 import { useEffect, useState } from 'react'
 
 import { useMenuOpen } from '@/components/hooks/useMenuOpen'
@@ -12,6 +12,8 @@ import { formatCopy } from '@/i18n/format'
 import { whatsappUrl } from '@/lib/whatsapp'
 
 const collapseDelay = 1000
+const pillRadius = 32
+const iconRadius = 18
 const hiddenZones = '[data-review-mural], #sinistro, #contato, body > footer'
 
 interface WhatsAppFabProps {
@@ -100,33 +102,30 @@ function WhatsAppFabBody() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={formatCopy(ui.whatsappFab.label, copyValues)}
-            style={{ borderRadius: 9999 }}
-            className={`flex items-center gap-2.5 bg-brand py-3.5 pl-3.5 text-white shadow-[0_12px_28px_-4px_rgba(24,22,26,0.45),0_0_0_1px_rgba(255,255,255,0.14)] transition-colors duration-300 hover:bg-brand-deep active:scale-[0.97] motion-reduce:active:scale-100 ${
+            style={{ borderRadius: pillRadius }}
+            className={`flex items-center gap-2.5 overflow-hidden bg-brand py-3.5 pl-3.5 text-white shadow-[0_12px_28px_-4px_rgba(24,22,26,0.45),0_0_0_1px_rgba(255,255,255,0.14)] transition-colors duration-300 hover:bg-brand-deep active:scale-[0.97] motion-reduce:active:scale-100 ${
               expanded ? 'pr-3.5 sm:pr-5' : 'pr-3.5'
             }`}
           >
             <m.span
               layout
               layoutDependency={expanded}
-              className="grid size-9 place-items-center rounded-full bg-white/18"
+              style={{ borderRadius: iconRadius }}
+              className="grid size-9 place-items-center bg-white/18"
             >
               <Icon name="whatsapp" className="size-5" />
             </m.span>
-            <AnimatePresence initial={false}>
-              {expanded && (
-                <m.span
-                  key="label"
-                  layoutDependency={expanded}
-                  className="hidden text-[15px] font-semibold whitespace-nowrap sm:inline"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {formatCopy(ui.whatsappFab.text, copyValues)}
-                </m.span>
-              )}
-            </AnimatePresence>
+            {expanded ? (
+              <m.span
+                key="label"
+                className="hidden text-[15px] font-semibold whitespace-nowrap sm:inline"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, delay: 0.15 }}
+              >
+                {formatCopy(ui.whatsappFab.text, copyValues)}
+              </m.span>
+            ) : undefined}
           </m.a>
         </m.div>
       </MotionConfig>
