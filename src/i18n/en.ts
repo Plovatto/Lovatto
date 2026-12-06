@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     title: 'Lovatto Corretora de Seguros · Insurance broker in Canela, Brazil',
     description:
-      'We compare leading insurers and put together a personalized comparison so you pay a fair price for the right cover, with personal service in Canela and the Serra Gaúcha, Brazil.',
+      'Insurance made to measure in Canela, Brazil. Lovatto compares leading insurers to find the right cover at a fair price, with personal, close-at-hand service.',
     socialImageAlt:
       'Lovatto Corretora de Seguros social card with the Portuguese tagline “Seu seguro, sob medida” (Your insurance, made to measure), “Corretora de seguros em Canela/RS” (insurance broker in Canela, Brazil), and the website shown on a laptop and a phone.',
   },
