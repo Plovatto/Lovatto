@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
 ### Changed
 
 - README in English and Portuguese with visual sections, a QR code to open the site on a phone and the new repository name
@@ -38,5 +40,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - "How it works" line now reaches the last step node
 - Tighter marquee band, compact two-column insurance cards on mobile and an insurance select with the same height as the inputs
 
-[Unreleased]: https://github.com/Plovatto/Lovatto/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Plovatto/Lovatto/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Plovatto/Lovatto/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Plovatto/Lovatto/releases/tag/v1.0.0
