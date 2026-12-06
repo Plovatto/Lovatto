@@ -4,7 +4,7 @@ labels: ['bug']
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time to report a problem. Security issues must be reported through the [security policy](https://github.com/Plovatto/LovattoCorretora/security/policy) instead.
+      value: Thanks for taking the time to report a problem. Security issues must be reported through the [security policy](https://github.com/Plovatto/Lovatto/security/policy) instead.
   - type: textarea
     id: description
     attributes:
