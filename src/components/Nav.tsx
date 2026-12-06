@@ -36,6 +36,9 @@ import { resolveActiveSection } from '@/lib/scrollspy'
 import { startScrolling, stopScrolling } from '@/lib/smooth-scroll'
 import '@/styles/nav.css'
 
+const panelOpenClip = 'inset(0% 0% -60% 0%)'
+const panelClosedClip = 'inset(0% 0% 100% 0%)'
+
 const panelTransition = { duration: 0.7, ease: easeOutExpo }
 
 const menuOrigin = 'calc(100% - 3rem) calc(var(--nav-height) / 2)'
@@ -198,13 +201,19 @@ function NavBody({ logo }: NavProps) {
               initial={false}
               animate={
                 solid || menuOpen
-                  ? { opacity: 1, clipPath: 'inset(0% 0% -60% 0%)' }
-                  : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }
+                  ? {
+                      opacity: 1,
+                      clipPath: panelOpenClip,
+                      transitionEnd: { clipPath: 'none' },
+                    }
+                  : { opacity: 0, clipPath: [panelOpenClip, panelClosedClip] }
               }
               transition={panelTransition}
             >
-              <div className="absolute inset-0 shadow-[0_16px_32px_-22px_rgba(24,22,26,0.4)]" />
-              <div className="absolute inset-0 bg-paper/70 perforated-bottom backdrop-blur-xl backdrop-saturate-150" />
+              <div className="absolute inset-x-0 top-0 bottom-1.5 backdrop-blur-[5px] backdrop-saturate-150" />
+              <div className="absolute inset-0 drop-shadow-[0_6px_10px_rgba(24,22,26,0.14)]">
+                <div className="absolute inset-0 bg-paper/80 perforated-bottom" />
+              </div>
               <m.span
                 className={`absolute inset-x-0 bottom-1.5 h-px origin-left bg-brand transition-opacity duration-300 ${
                   menuOpen ? 'opacity-0' : ''
