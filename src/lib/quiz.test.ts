@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type Insurance, insurances } from '@/data/insurances'
 import { type QuizLine, quizLines } from '@/data/quiz'
 import { quoteExtraFields } from '@/data/quote-fields'
+import { en } from '@/i18n/en'
 import {
   type QuizAnswers,
   answerLabel,
@@ -209,7 +210,7 @@ describe('buildDiagnosis', () => {
       ['rental', 1],
       ['thirdParty', 2],
     ])
-    expect(diagnosis.coverages.map(coverageReason)).toEqual([
+    expect(diagnosis.coverages.map((coverage) => coverageReason(coverage))).toEqual([
       'Porque você depende do carro para trabalhar.',
       'Porque alguém de 18 a 25 anos também dirige o carro e você se preocupa em causar danos a outras pessoas numa batida.',
     ])
@@ -266,6 +267,11 @@ describe('joinPhrases', () => {
     expect(joinPhrases(['a', 'b'])).toBe('a e b')
     expect(joinPhrases(['a', 'b', 'c'])).toBe('a, b e c')
   })
+
+  it('joins phrases the English way for English pages', () => {
+    expect(joinPhrases(['a', 'b'], 'en')).toBe('a and b')
+    expect(joinPhrases(['a', 'b', 'c'], 'en')).toBe('a, b, and c')
+  })
 })
 
 describe('diagnosisCountLabel', () => {
@@ -273,6 +279,11 @@ describe('diagnosisCountLabel', () => {
     expect(diagnosisCountLabel(0)).toBe('Nenhuma resposta anotada')
     expect(diagnosisCountLabel(1)).toBe('1 resposta anotada')
     expect(diagnosisCountLabel(3)).toBe('3 respostas anotadas')
+  })
+
+  it('uses the copy it receives', () => {
+    expect(diagnosisCountLabel(0, en.quiz)).toBe('No answers yet')
+    expect(diagnosisCountLabel(2, en.quiz)).toBe('2 answers noted')
   })
 })
 
@@ -284,6 +295,11 @@ describe('questionProgressLabel', () => {
 
   it('omits the total while it is still unknown', () => {
     expect(questionProgressLabel(0)).toBe('Pergunta 1')
+  })
+
+  it('uses the copy it receives', () => {
+    expect(questionProgressLabel(1, 4, en.quiz)).toBe('Question 2 of 4')
+    expect(questionProgressLabel(1, undefined, en.quiz)).toBe('Question 2')
   })
 })
 
@@ -308,5 +324,21 @@ describe('quizStartStep', () => {
 describe('lineFeedback', () => {
   it('names the chosen line', () => {
     expect(lineFeedback('Auto')).toBe('Vamos analisar o ramo Auto.')
+    expect(lineFeedback('Truck', en.quiz)).toBe('Let’s look at Truck insurance.')
+  })
+})
+
+describe('localized quiz lines', () => {
+  it('finds lines in the list it receives', () => {
+    const lines = quizLines.map((line) => ({ ...line, checklist: [] }))
+
+    expect(quizLineFor('auto', lines)?.checklist).toEqual([])
+    expect(quizStartStep('auto', [])).toBe(0)
+  })
+
+  it('explains a coverage with the copy and the list format of the page', () => {
+    const coverage = { id: 'rental', name: 'Rental car', description: '', reasons: ['a', 'b'] }
+
+    expect(coverageReason(coverage, en.quiz, 'en')).toBe('Because a and b.')
   })
 })

@@ -53,6 +53,7 @@ The page is a single scroll in Portuguese, designed in Figma around one object: 
 - Contact section with the map, the contact channels and a quote form that opens WhatsApp with the message already written
 - Footer with links, social networks and legal information
 - Smooth scrolling and motion that respect the reduced motion setting of the system
+- English version at [`/en`](https://lovatto.plovatto.dev/en/), chosen only by the URL (no language detection, redirect or switcher), linked to the Portuguese page through `hreflang`; quote e-mails and WhatsApp messages to the broker stay in Portuguese and note the site language
 
 ## Tech stack
 
@@ -125,11 +126,13 @@ src/
 │   ├── motion/             # Shared Motion setup and easings
 │   └── sections/           # How it works and Why Lovatto
 ├── data/                   # Content: insurances, steps, contact and navigation
+├── i18n/                   # Dictionaries (pt is the source), English overlays and locale helpers
 ├── layouts/
 │   └── BaseLayout.astro    # HTML document shell and metadata
 ├── lib/                    # Utility functions and their tests
 ├── pages/
-│   └── index.astro         # The landing page
+│   ├── index.astro         # The landing page in Portuguese
+│   └── en/index.astro      # The same page in English
 └── styles/                 # Tailwind CSS setup, brand tokens, fonts and section styles
 ```
 

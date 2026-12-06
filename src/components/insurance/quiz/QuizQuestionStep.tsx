@@ -9,6 +9,7 @@ import {
   quizTextButtonClasses,
 } from '@/components/insurance/quiz/quiz-styles'
 import { type QuizChoice, QuizChoiceRow } from '@/components/insurance/quiz/QuizChoiceRow'
+import { useUi } from '@/i18n/CopyProvider'
 
 const pointerWindowMilliseconds = 800
 
@@ -44,13 +45,14 @@ export function QuizQuestionStep({
   onContinue,
   onBack,
 }: QuizQuestionStepProps) {
+  const ui = useUi()
   const heading = useRef<HTMLHeadingElement>(null)
   const press = useRef<Press>(idlePress)
   const hintId = useId()
   const columns = choices.length > 3 ? 'sm:grid-cols-2 sm:gap-x-8' : 'max-w-xl'
 
   useEffect(() => {
-    heading.current?.focus()
+    heading.current?.focus({ preventScroll: true })
   }, [])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -111,7 +113,7 @@ export function QuizQuestionStep({
         {onBack ? (
           <button type="button" onClick={onBack} className={quizTextButtonClasses}>
             <Icon name="chevron" className="size-4 rotate-90" />
-            Voltar
+            {ui.quiz.back}
           </button>
         ) : undefined}
         <AnimatePresence initial={false}>
@@ -125,7 +127,7 @@ export function QuizQuestionStep({
               transition={quizStepTransition}
               className={`${buttonClasses('primary', 'sm')} ml-auto`}
             >
-              Continuar
+              {ui.quiz.next}
               <Icon name="arrow" className={buttonArrowClasses} />
             </m.button>
           ) : undefined}

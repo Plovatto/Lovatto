@@ -6,7 +6,10 @@ import { defineConfig } from 'astro/config'
 export default defineConfig({
   site: 'https://lovatto.plovatto.dev',
   trailingSlash: 'ignore',
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({ i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', en: 'en' } } }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -4,22 +4,38 @@ import {
   domAnimation,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react'
 import { useRef, useState } from 'react'
 
+import { useMediaQuery } from '@/components/hooks/useMediaQuery'
 import { PolicySheet } from '@/components/sections/how-it-works/PolicySheet'
 import { StepItem } from '@/components/sections/how-it-works/StepItem'
 import { StepsRail } from '@/components/sections/how-it-works/StepsRail'
-import { steps } from '@/data/steps'
+import { steps as defaultSteps } from '@/data/steps'
+import { CopyProvider, type IslandCopy, useCopyValue } from '@/i18n/CopyProvider'
 import { activeStepIndex, railProgress, stampedStepCount, stepTimeline } from '@/lib/steps-progress'
 
-export function HowItWorksSteps() {
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
+
+interface HowItWorksStepsProps {
+  copy?: IslandCopy | undefined
+}
+
+export function HowItWorksSteps({ copy }: HowItWorksStepsProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <HowItWorksStepsBody />
+    </CopyProvider>
+  )
+}
+
+function HowItWorksStepsBody() {
+  const steps = useCopyValue('steps', defaultSteps)
   const pinRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
-  const reduced = Boolean(useReducedMotion())
+  const reduced = useMediaQuery(reducedMotionQuery, false)
   const { scrollYProgress } = useScroll({ target: pinRef, offset: ['start start', 'end end'] })
   const { scrollYProgress: listProgress } = useScroll({
     target: listRef,

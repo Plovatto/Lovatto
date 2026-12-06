@@ -1,5 +1,3 @@
-import { contact } from '@/data/contact'
-
 export interface FaqItem {
   question: string
   answer: string
@@ -37,7 +35,3 @@ export const faqItems: readonly FaqItem[] = [
       'A Carta Verde é o seguro exigido de veículos que entram nos países do Mercosul, como Argentina, Uruguai e Paraguai, e cobre danos a terceiros, não o seu carro. Vale falar com a gente antes de viajar para contratar com tranquilidade e conferir as exigências do seu roteiro.',
   },
 ]
-
-export function faqMessage(question: string): string {
-  return `Olá, ${contact.brokerFirstName}! Vim pelo site. ${question}`
-}

@@ -6,32 +6,38 @@ import SectionHeading from '@/components/sections/SectionHeading.astro'
 import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
 import { contact } from '@/data/contact'
 import { clauseOf } from '@/data/navigation'
+import { copyFor, islandProps } from '@/i18n/copy'
 import { whatsappUrl } from '@/lib/whatsapp'
 
-const whatsappHref = whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage)
+const page = copyFor(Astro.url)
+const { ui } = page
+const whatsappHref = whatsappUrl(contact.whatsapp.phone, page.whatsappMessage)
 ---
 
 <section id="seguros" aria-labelledby="seguros-title" class:list={['bg-cream', sectionSpace]}>
   <div class="page-container">
     <SectionHeading clause={clauseOf('seguros')} id="seguros-title">
-      Proteção sob medida para cada fase da sua vida.
-      <Fragment slot="intro">
-        Escolha uma opção, preencha os dados e em breve enviaremos um estudo personalizado para a
-        sua necessidade.
-      </Fragment>
+      {ui.insuranceLines.title}
+      <Fragment slot="intro">{ui.insuranceLines.intro}</Fragment>
     </SectionHeading>
     <div class:list={[clauseBodyClasses, 'mt-12 lg:mt-16']}>
-      <InsuranceQuiz client:visible />
-      <InsuranceFiling client:visible />
+      <InsuranceQuiz
+        client:visible
+        {...islandProps(page, ['quiz', 'policy', 'insuranceLines'], ['insurances', 'quizLines'])}
+      />
+      <InsuranceFiling
+        client:visible
+        {...islandProps(page, ['insuranceLines', 'policy'], ['insurances'])}
+      />
       <p data-motion="rise" style="--i: 8" class="mt-10 text-[15px] text-graphite lg:mt-14">
-        Não encontrou o que procura?
+        {ui.insuranceLines.notFound}
         <a
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
           class="group ml-1 inline-flex min-h-11 items-center gap-1.5 font-bold text-accent"
         >
-          Fale com a gente
+          {ui.insuranceLines.talk}
           <Icon
             name="arrow"
             class="size-4 transition-transform duration-300 ease-out-quart group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0"

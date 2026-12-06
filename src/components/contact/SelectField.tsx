@@ -1,5 +1,6 @@
 import { AnimatePresence, m } from 'motion/react'
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { FieldError } from '@/components/contact/FieldError'
 import {
@@ -7,7 +8,9 @@ import {
   focusLineClasses,
   labelBaseClasses,
 } from '@/components/contact/field-styles'
+import { useListboxPlacement } from '@/components/hooks/useListboxPlacement'
 import { Icon } from '@/components/icons/Icon'
+import { useUi } from '@/i18n/CopyProvider'
 import type { IconName } from '@/components/icons/icons'
 
 const TYPEAHEAD_RESET_MS = 600
@@ -37,6 +40,7 @@ export function SelectField({
   onBlur,
   error,
 }: SelectFieldProps) {
+  const ui = useUi()
   const uid = useId()
   const listId = `${uid}-list`
   const labelId = `${uid}-label`
@@ -44,10 +48,14 @@ export function SelectField({
   const optionId = (index: number) => `${uid}-option-${index}`
 
   const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const typeahead = useRef({ buffer: '', timer: 0 })
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
+  const close = useCallback(() => setOpen(false), [])
+  const placement = useListboxPlacement(open, triggerRef, listRef, close)
+  const fromTop = placement?.side !== 'top'
 
   const selectedIndex = options.findIndex((option) => option.value === value)
   const selected = options[selectedIndex]
@@ -58,7 +66,11 @@ export function SelectField({
     }
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target) &&
+        !listRef.current?.contains(event.target)
+      ) {
         setOpen(false)
       }
     }
@@ -188,6 +200,7 @@ export function SelectField({
     <div ref={rootRef} className="relative">
       <div className="relative">
         <button
+          ref={triggerRef}
           type="button"
           id={id}
           role="combobox"
@@ -208,7 +221,7 @@ export function SelectField({
               <Icon name={selected.icon} className="size-4 shrink-0 text-accent" />
             )}
             <span className={`truncate ${selected ? '' : 'text-graphite/45'}`}>
-              {selected?.label ?? 'Selecione'}
+              {selected?.label ?? ui.quote.selectPlaceholder}
             </span>
           </span>
           <Icon
@@ -223,42 +236,55 @@ export function SelectField({
           aria-hidden="true"
           className={`${focusLineClasses} ${open || error ? 'scale-x-100' : 'scale-x-0 peer-focus:scale-x-100'}`}
         />
-        <AnimatePresence>
-          {open && (
-            <m.ul
-              ref={listRef}
-              id={listId}
-              role="listbox"
-              aria-labelledby={labelId}
-              data-lenis-prevent
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, scale: 0.98 }}
-              transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
-              style={{ transformOrigin: 'top' }}
-              className="absolute top-full right-0 left-0 z-20 mt-2 max-h-72 overflow-auto overscroll-contain rounded-xl border border-stone bg-paper p-1.5 shadow-[0_24px_48px_-16px_rgba(23,20,26,0.25)]"
-            >
-              {options.map((option, index) => (
-                <li
-                  key={option.value}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={option.value === value}
-                  onPointerDown={(event) => event.preventDefault()}
-                  onPointerUp={() => choose(index)}
-                  onPointerMove={() => setActive(index)}
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink ${index === active ? 'bg-blush' : ''}`}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {open && (
+                <m.ul
+                  ref={listRef}
+                  id={listId}
+                  role="listbox"
+                  aria-labelledby={labelId}
+                  data-lenis-prevent
+                  initial={{ opacity: 0, y: fromTop ? -6 : 6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: fromTop ? -4 : 4, scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
+                  style={{
+                    transformOrigin: fromTop ? 'top' : 'bottom',
+                    top: placement?.top ?? 0,
+                    left: placement?.left ?? 0,
+                    width: placement?.width,
+                    maxHeight: placement?.maxHeight,
+                    visibility: placement ? 'visible' : 'hidden',
+                  }}
+                  className="fixed z-60 max-h-72 overflow-auto overscroll-contain rounded-xl border border-stone bg-paper p-1.5 shadow-[0_24px_48px_-16px_rgba(23,20,26,0.25)]"
                 >
-                  {option.icon && (
-                    <Icon name={option.icon} className="size-[18px] shrink-0 text-accent" />
-                  )}
-                  <span className="flex-1">{option.label}</span>
-                  {option.value === value && <Icon name="check" className="size-3.5 text-accent" />}
-                </li>
-              ))}
-            </m.ul>
+                  {options.map((option, index) => (
+                    <li
+                      key={option.value}
+                      id={optionId(index)}
+                      role="option"
+                      aria-selected={option.value === value}
+                      onPointerDown={(event) => event.preventDefault()}
+                      onPointerUp={() => choose(index)}
+                      onPointerMove={() => setActive(index)}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink ${index === active ? 'bg-blush' : ''}`}
+                    >
+                      {option.icon && (
+                        <Icon name={option.icon} className="size-[18px] shrink-0 text-accent" />
+                      )}
+                      <span className="flex-1">{option.label}</span>
+                      {option.value === value && (
+                        <Icon name="check" className="size-3.5 text-accent" />
+                      )}
+                    </li>
+                  ))}
+                </m.ul>
+              )}
+            </AnimatePresence>,
+            document.body,
           )}
-        </AnimatePresence>
       </div>
       <FieldError id={errorId} message={error} />
     </div>

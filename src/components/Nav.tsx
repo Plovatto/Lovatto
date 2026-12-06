@@ -4,11 +4,16 @@ import {
   MotionConfig,
   type Variants,
   m,
+  useReducedMotion,
   useScroll,
 } from 'motion/react'
 import { type FocusEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { buttonArrowClasses, buttonClasses } from '@/components/button-styles'
+import {
+  channelCardHeaderClasses,
+  contactLinkChannels,
+} from '@/components/contact/contact-channels'
 import { useFocusTrap } from '@/components/hooks/useFocusTrap'
 import { useIntroState } from '@/components/hooks/useIntroState'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -16,7 +21,15 @@ import { Icon } from '@/components/icons/Icon'
 import { easeOutExpo } from '@/components/motion/easing'
 import { loadMaxFeatures } from '@/components/motion/loadFeatures'
 import { contact } from '@/data/contact'
-import { navCta, navLinks, sectionId } from '@/data/navigation'
+import {
+  navCta as defaultNavCta,
+  navLinks as defaultNavLinks,
+  sectionId,
+  withUnlinkedSections,
+} from '@/data/navigation'
+import { CopyProvider, type IslandCopy, useCopyValue, useLocale, useUi } from '@/i18n/CopyProvider'
+import { localeSettings } from '@/i18n/locales'
+import { announceMenu } from '@/lib/menu'
 import { hasScrolledPast } from '@/lib/scroll'
 import { resolveActiveSection } from '@/lib/scrollspy'
 import { startScrolling, stopScrolling } from '@/lib/smooth-scroll'
@@ -72,30 +85,77 @@ const stampVariants: Variants = {
 
 const panelTransition = { duration: 0.7, ease: easeOutExpo }
 
-const sheetListVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } },
+const menuOrigin = 'calc(100% - 3rem) calc(var(--nav-height) / 2)'
+
+const sheetExit = { duration: 0.2 }
+
+function sheetDelay(order: number): number {
+  return 0.16 + order * 0.055
 }
 
-const sheetItemVariants: Variants = {
-  hidden: { opacity: 0, y: 44, rotate: 2, filter: 'blur(4px)' },
+const sheetVariants: Variants = {
+  hidden: {
+    clipPath: `circle(0% at ${menuOrigin})`,
+    transition: { duration: 0.45, ease: [0.7, 0, 0.84, 0] },
+  },
   visible: {
-    opacity: 1,
-    y: 0,
-    rotate: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.75, ease: easeOutExpo },
+    clipPath: `circle(150% at ${menuOrigin})`,
+    transition: { duration: 0.85, ease: easeOutExpo },
   },
 }
 
-const menuOrigin = 'calc(100% - 3rem) calc(var(--nav-height) / 2)'
+const sheetFadeVariants: Variants = {
+  hidden: { opacity: 0, transition: sheetExit },
+  visible: { opacity: 1, transition: sheetExit },
+}
+
+const sheetItemVariants: Variants = {
+  hidden: { opacity: 0, y: 28, transition: sheetExit },
+  visible: (order: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: easeOutExpo, delay: sheetDelay(order) },
+  }),
+}
+
+const sheetRuleVariants: Variants = {
+  hidden: { scaleX: 0, transition: sheetExit },
+  visible: (order: number) => ({
+    scaleX: 1,
+    transition: { duration: 0.9, ease: easeOutExpo, delay: sheetDelay(order) + 0.08 },
+  }),
+}
+
+const sheetMonoClasses = 'font-mono text-[11px] tracking-[0.14em] text-graphite uppercase'
 
 interface NavProps {
   logo?: ReactNode
   children?: ReactNode
 }
 
-export default function Nav({ logo }: NavProps) {
+interface NavRootProps extends NavProps {
+  copy?: IslandCopy | undefined
+}
+
+export default function Nav({ copy, ...props }: NavRootProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <NavBody {...props} />
+    </CopyProvider>
+  )
+}
+
+function NavBody({ logo }: NavProps) {
+  const ui = useUi()
+  const navLinks = useCopyValue('navLinks', defaultNavLinks)
+  const navCta = useCopyValue('navCta', defaultNavCta)
+  const hours = useCopyValue('hours', contact.hours.display)
+  const whatsappMessage = useCopyValue('whatsappMessage', contact.whatsapp.defaultMessage)
+  const sheetLinks = withUnlinkedSections(navLinks, { duvidas: ui.nav.faq })
+  const summaries = new Map<string, string>(Object.entries(ui.nav.summaries))
+  const channels = contactLinkChannels(ui.contact, whatsappMessage)
+  const reduceMotion = useReducedMotion()
+  const homePath = localeSettings[useLocale()].homePath
   const rootRef = useRef<HTMLDivElement>(null)
   const [solid, setSolid] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -158,7 +218,7 @@ export default function Nav({ logo }: NavProps) {
     sections.forEach((section) => observer.observe(section))
 
     return () => observer.disconnect()
-  }, [])
+  }, [navLinks])
 
   useEffect(() => {
     if (!menuOpen) {
@@ -166,8 +226,12 @@ export default function Nav({ logo }: NavProps) {
     }
 
     stopScrolling()
+    announceMenu(true)
 
-    return () => startScrolling()
+    return () => {
+      startScrolling()
+      announceMenu(false)
+    }
   }, [menuOpen])
 
   useEffect(() => {
@@ -216,7 +280,9 @@ export default function Nav({ logo }: NavProps) {
               <div className="absolute inset-0 shadow-[0_16px_32px_-22px_rgba(24,22,26,0.4)]" />
               <div className="absolute inset-0 bg-paper/70 perforated-bottom backdrop-blur-xl backdrop-saturate-150" />
               <m.span
-                className="absolute inset-x-0 bottom-1.5 h-px origin-left bg-brand"
+                className={`absolute inset-x-0 bottom-1.5 h-px origin-left bg-brand transition-opacity duration-300 ${
+                  menuOpen ? 'opacity-0' : ''
+                }`}
                 style={{ scaleX: scrollYProgress }}
               />
             </m.div>
@@ -227,8 +293,8 @@ export default function Nav({ logo }: NavProps) {
               className="relative page-container flex h-(--nav-height) items-center justify-between gap-6"
             >
               <m.a
-                href="/"
-                aria-label="Lovatto Corretora de Seguros, página inicial"
+                href={homePath}
+                aria-label={ui.nav.home}
                 className="relative shrink-0 origin-left rounded-lg"
                 animate={{ scale: solid ? 0.92 : 1 }}
                 transition={panelTransition}
@@ -244,7 +310,7 @@ export default function Nav({ logo }: NavProps) {
                 </m.span>
               </m.a>
 
-              <nav aria-label="Principal" className="relative hidden lg:block">
+              <nav aria-label={ui.nav.primary} className="relative hidden lg:block">
                 <ul className="flex items-center gap-1" onPointerLeave={() => setHoveredId(null)}>
                   {navLinks.map((link) => {
                     const id = sectionId(link)
@@ -311,7 +377,7 @@ export default function Nav({ logo }: NavProps) {
                 <m.button
                   variants={toggleVariants}
                   type="button"
-                  aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+                  aria-label={menuOpen ? ui.nav.closeMenu : ui.nav.openMenu}
                   aria-expanded={menuOpen}
                   aria-controls="mobile-menu"
                   onClick={() => setMenuOpen((open) => !open)}
@@ -340,61 +406,131 @@ export default function Nav({ logo }: NavProps) {
                 id="mobile-menu"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Menu principal"
-                className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-cream px-5 pt-(--nav-height) pb-8 lg:hidden"
-                initial={{ clipPath: `circle(0% at ${menuOrigin})` }}
-                animate={{
-                  clipPath: `circle(150% at ${menuOrigin})`,
-                  transition: { duration: 0.85, ease: easeOutExpo },
-                }}
-                exit={{
-                  clipPath: `circle(0% at ${menuOrigin})`,
-                  transition: { duration: 0.45, ease: [0.7, 0, 0.84, 0] },
-                }}
+                aria-label={ui.nav.mobile}
+                className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-cream lg:hidden"
+                variants={reduceMotion ? sheetFadeVariants : sheetVariants}
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
               >
-                <nav aria-label="Menu principal" className="mt-6 flex flex-1 flex-col">
-                  <m.ul
-                    variants={sheetListVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="flex flex-col"
+                <div className="page-container flex min-h-full flex-col pt-(--nav-height) pb-6">
+                  <m.p
+                    custom={0}
+                    variants={sheetItemVariants}
+                    className={`${sheetMonoClasses} mt-4 flex items-center justify-between gap-4`}
                   >
-                    {navLinks.map((link, index) => (
-                      <m.li
-                        key={link.href}
-                        variants={sheetItemVariants}
-                        className="border-b border-ink/10"
-                      >
-                        <a
-                          href={link.href}
-                          onClick={handleSheetNavigate}
-                          data-autofocus={index === 0 ? '' : undefined}
-                          className="flex items-center justify-between py-5 text-3xl font-semibold tracking-tight text-ink"
-                        >
-                          {link.label}
-                          <Icon name="arrow" className="size-5 text-accent" />
-                        </a>
-                      </m.li>
-                    ))}
-                  </m.ul>
-                </nav>
+                    <span>{ui.nav.contents}</span>
+                    <span className="tabular-nums">
+                      § {sheetLinks[0]?.clause}–{sheetLinks.at(-1)?.clause}
+                    </span>
+                  </m.p>
 
-                <m.div
-                  initial={{ opacity: 0, y: 28 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: easeOutExpo, delay: 0.45 }}
-                  className="mt-8 flex flex-col gap-4"
-                >
-                  <a
-                    href={navCta.href}
-                    onClick={handleSheetNavigate}
-                    className={`${buttonClasses('primary')} w-full`}
-                  >
-                    {navCta.label}
-                    <Icon name="arrow" className={buttonArrowClasses} />
-                  </a>
-                  <p className="text-center text-sm text-graphite">{contact.hours.display}</p>
-                </m.div>
+                  <nav aria-label={ui.nav.mobile} className="mt-3">
+                    <ul className="border-t border-dashed border-ink/20">
+                      {sheetLinks.map((link, index) => {
+                        const id = sectionId(link)
+                        const current = activeId === id
+                        const summary = summaries.get(id)
+
+                        return (
+                          <m.li
+                            key={link.href}
+                            custom={index + 1}
+                            variants={sheetItemVariants}
+                            className="relative"
+                          >
+                            <a
+                              href={link.href}
+                              onClick={handleSheetNavigate}
+                              aria-current={current ? 'location' : undefined}
+                              data-autofocus={index === 0 ? '' : undefined}
+                              className="group grid min-h-14 grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 py-2"
+                            >
+                              <span className="self-start pt-2 font-mono text-xs tracking-[0.06em] text-accent tabular-nums">
+                                § {link.clause}
+                              </span>
+                              <span className="flex min-w-0 flex-col gap-1">
+                                <span
+                                  className={`leading-[1.1] tracking-tight ${
+                                    current
+                                      ? 'font-serif text-[1.75rem] text-accent italic min-[22.5rem]:text-[1.875rem]'
+                                      : 'text-2xl font-semibold text-ink min-[22.5rem]:text-[1.625rem]'
+                                  }`}
+                                >
+                                  {link.label}
+                                </span>
+                                {summary ? (
+                                  <span className={sheetMonoClasses}>{summary}</span>
+                                ) : undefined}
+                              </span>
+                              <Icon
+                                name="arrow"
+                                className="size-5 text-accent transition-transform duration-300 ease-out-quart group-active:translate-x-1 motion-reduce:group-active:translate-x-0"
+                              />
+                            </a>
+                            <m.span
+                              aria-hidden="true"
+                              custom={index + 1}
+                              variants={sheetRuleVariants}
+                              className="absolute inset-x-0 bottom-0 origin-left border-b border-dashed border-ink/20"
+                            />
+                          </m.li>
+                        )
+                      })}
+                    </ul>
+                  </nav>
+
+                  <div className="mt-auto flex flex-col gap-4 pt-6">
+                    <m.div
+                      custom={sheetLinks.length + 1}
+                      variants={sheetItemVariants}
+                      className="overflow-hidden rounded-2xl border border-stone bg-paper [@media(max-height:50rem)]:hidden"
+                    >
+                      <p className={channelCardHeaderClasses}>
+                        <span>{contact.companyName}</span>
+                        <span
+                          aria-hidden="true"
+                          className="size-2 shrink-0 rounded-full bg-brand"
+                        />
+                      </p>
+                      <ul className="divide-y divide-stone">
+                        {channels.map((channel) => (
+                          <li key={channel.icon}>
+                            <a
+                              href={channel.href}
+                              target={channel.external ? '_blank' : undefined}
+                              rel={channel.external ? 'noopener noreferrer' : undefined}
+                              className="flex min-h-11 items-center gap-3 px-5 py-2 text-sm font-semibold text-ink transition-colors duration-300 ease-out-quart hover:bg-blush focus-visible:bg-blush focus-visible:-outline-offset-2"
+                            >
+                              <Icon name={channel.icon} className="size-4 shrink-0 text-accent" />
+                              <span className="sr-only">{channel.label}:</span>
+                              <span className="min-w-0 break-words">{channel.value}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </m.div>
+
+                    <m.div
+                      custom={sheetLinks.length + 2}
+                      variants={sheetItemVariants}
+                      className="flex flex-col gap-2.5"
+                    >
+                      <a
+                        href={navCta.href}
+                        onClick={handleSheetNavigate}
+                        className={`${buttonClasses('primary')} w-full`}
+                      >
+                        {navCta.label}
+                        <Icon name="arrow" className={buttonArrowClasses} />
+                      </a>
+                      <p className="flex items-center justify-center gap-2 text-center text-sm text-graphite">
+                        <Icon name="clock" className="size-4 shrink-0 text-accent" />
+                        {hours}
+                      </p>
+                    </m.div>
+                  </div>
+                </div>
               </m.div>
             )}
           </AnimatePresence>

@@ -1,0 +1,24 @@
+---
+import Contact from '@/components/contact/Contact.astro'
+import Footer from '@/components/Footer.astro'
+import Hero from '@/components/hero/Hero.astro'
+import InsuranceLines from '@/components/insurance/InsuranceLines.astro'
+import Marquee from '@/components/marquee/Marquee.astro'
+import Faq from '@/components/sections/Faq.astro'
+import HowItWorks from '@/components/sections/HowItWorks.astro'
+import WhyLovatto from '@/components/sections/WhyLovatto.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout>
+  <main id="main" class="overflow-x-clip">
+    <Hero />
+    <Marquee />
+    <InsuranceLines />
+    <HowItWorks />
+    <WhyLovatto />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+</BaseLayout>

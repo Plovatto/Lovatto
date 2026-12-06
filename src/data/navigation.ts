@@ -24,4 +24,17 @@ export function clauseOf(id: string): string {
   return navLinks.find((link) => sectionId(link) === id)?.clause ?? unlinkedClauses[id] ?? ''
 }
 
+export function withUnlinkedSections(
+  links: readonly SectionLink[],
+  labels: Readonly<Partial<Record<string, string>>>,
+): SectionLink[] {
+  const unlinked = Object.entries(unlinkedClauses).flatMap(([id, clause]) => {
+    const label = labels[id]
+
+    return clause && label ? [{ label, href: `#${id}` as const, clause }] : []
+  })
+
+  return [...links, ...unlinked].sort((a, b) => a.clause.localeCompare(b.clause))
+}
+
 export const navCta: NavLink = { label: 'Cotação grátis', href: '#contato' }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { buttonArrowClasses, buttonClasses } from '@/components/button-styles'
 import { Icon } from '@/components/icons/Icon'
 import { contact } from '@/data/contact'
+import { CopyProvider, type IslandCopy, useCopyValue, useUi } from '@/i18n/CopyProvider'
 
 const RING_INTERVAL_MS = 4500
 const DIGIT_STAGGER_S = 0.045
@@ -14,8 +15,22 @@ function isDigit(char: string): boolean {
   return /\d/.test(char)
 }
 
-export function ClaimsCall() {
-  const { display, phone, label } = contact.claims
+interface ClaimsCallProps {
+  copy?: IslandCopy | undefined
+}
+
+export function ClaimsCall({ copy }: ClaimsCallProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <ClaimsCallBody />
+    </CopyProvider>
+  )
+}
+
+function ClaimsCallBody() {
+  const ui = useUi()
+  const { display, phone } = contact.claims
+  const label = useCopyValue('claimsLabel', contact.claims.label)
   const reducedMotion = useReducedMotion()
   const numberRef = useRef<HTMLParagraphElement>(null)
   const callRef = useRef<HTMLSpanElement>(null)
@@ -83,7 +98,7 @@ export function ClaimsCall() {
           onBlur={() => setPaused(false)}
         >
           <a href={`tel:+${phone}`} className={buttonClasses('white')}>
-            Ligar agora
+            {ui.claims.call}
             <Icon name="arrow" className={buttonArrowClasses} />
           </a>
         </m.span>

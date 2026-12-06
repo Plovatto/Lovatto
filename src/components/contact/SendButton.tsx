@@ -3,8 +3,11 @@ import { AnimatePresence, m } from 'motion/react'
 import { buttonArrowClasses } from '@/components/button-styles'
 import { primaryActionClasses, primaryPlacementClasses } from '@/components/contact/field-styles'
 import { Icon } from '@/components/icons/Icon'
+import { useUi } from '@/i18n/CopyProvider'
 
 export function SendButton({ sending }: { sending: boolean }) {
+  const ui = useUi()
+
   return (
     <button
       type="submit"
@@ -25,7 +28,7 @@ export function SendButton({ sending }: { sending: boolean }) {
               aria-hidden="true"
               className="size-[18px] animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none"
             />
-            Enviando…
+            {ui.quote.sending}
           </m.span>
         ) : (
           <m.span
@@ -36,7 +39,7 @@ export function SendButton({ sending }: { sending: boolean }) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
           >
-            Enviar pedido de cotação
+            {ui.quote.send}
             <Icon name="arrow" className={buttonArrowClasses} />
           </m.span>
         )}

@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { insurances } from '@/data/insurances'
 import { type QuoteExtraField, quoteExtraFields } from '@/data/quote-fields'
+import { en } from '@/i18n/en'
+import { enContent } from '@/i18n/en-content'
+import { localizeQuoteFields } from '@/i18n/localize'
 import {
   type QuoteValues,
   emptyQuoteValues,
+  extraErrors,
+  extraFieldError,
   extraFieldsFor,
   firstInvalidField,
   insuranceStep,
@@ -13,6 +18,9 @@ import {
   lastQuoteStep,
   maskCep,
   maskExtraValue,
+  messageError,
+  nameError,
+  optionLabel,
   quoteSteps,
   reachableStep,
   stepErrors,
@@ -71,6 +79,95 @@ describe('validateQuote', () => {
 
   it('requires the privacy consent', () => {
     expect(validateQuote({ ...valid, consent: false }).consent).toBeDefined()
+  })
+})
+
+describe('nameError', () => {
+  it('accepts names with accents, hyphens and apostrophes', () => {
+    expect(nameError('João da Silva-Neto')).toBeUndefined()
+    expect(nameError("Ana D'Ávila")).toBeUndefined()
+    expect(nameError('Ana D’Ávila')).toBeUndefined()
+  })
+
+  it('rejects digits, symbols and repeated letters', () => {
+    expect(nameError('Maria 2')).toBeDefined()
+    expect(nameError('@na')).toBeDefined()
+    expect(nameError('Aaaaana')).toBeDefined()
+  })
+
+  it('asks for at least two letters', () => {
+    expect(nameError(' a ')).toBeDefined()
+  })
+})
+
+describe('extraFieldError', () => {
+  it('ignores empty optional answers', () => {
+    expect(extraFieldError(field('year'), '  ')).toBeUndefined()
+  })
+
+  it('keeps the vehicle year in a plausible range', () => {
+    const nextYear = new Date().getFullYear() + 1
+
+    expect(extraFieldError(field('year'), '2021')).toBeUndefined()
+    expect(extraFieldError(field('year'), String(nextYear))).toBeUndefined()
+    expect(extraFieldError(field('year'), '1949')).toBeDefined()
+    expect(extraFieldError(field('year'), String(nextYear + 1))).toBeDefined()
+  })
+
+  it('rejects incomplete or repeated ceps', () => {
+    expect(extraFieldError(field('cep'), '95670-000')).toBeUndefined()
+    expect(extraFieldError(field('cep'), '95670')).toBeDefined()
+    expect(extraFieldError(field('cep'), '00000-000')).toBeDefined()
+  })
+
+  it('asks for words in text answers', () => {
+    expect(extraFieldError(field('model'), 'Onix 1.0')).toBeUndefined()
+    expect(extraFieldError(field('model'), '123')).toBeDefined()
+    expect(extraFieldError(field('model'), 'aaaa')).toBeDefined()
+  })
+
+  it('accepts short vehicle models with at least one letter', () => {
+    expect(extraFieldError(field('model'), 'X1')).toBeUndefined()
+    expect(extraFieldError(field('model'), 'C3')).toBeUndefined()
+    expect(extraFieldError(field('model'), 'A3')).toBeUndefined()
+    expect(extraFieldError(field('model'), 'X')).toBeDefined()
+    expect(extraFieldError(field('model'), '12')).toBeDefined()
+  })
+
+  it('rejects zero units in a condominium', () => {
+    const units = extraFieldsFor('condominio').find((item) => item.id === 'units')
+
+    expect(units && extraFieldError(units, '0')).toBeDefined()
+    expect(units && extraFieldError(units, '120')).toBeUndefined()
+  })
+
+  it('only accepts listed options', () => {
+    expect(extraFieldError(field('use'), 'Particular')).toBeUndefined()
+    expect(extraFieldError(field('use'), 'Corrida')).toBeDefined()
+  })
+})
+
+describe('extraErrors', () => {
+  it('maps each invalid answer to its field', () => {
+    expect(Object.keys(extraErrors({ ...valid, extras: { year: '8888', cep: '9' } }))).toEqual([
+      'year',
+      'cep',
+    ])
+  })
+
+  it('returns nothing for valid answers', () => {
+    expect(extraErrors({ ...valid, extras: { year: '2021', model: 'Onix' } })).toEqual({})
+  })
+})
+
+describe('messageError', () => {
+  it('accepts a blank or written message', () => {
+    expect(messageError('  ')).toBeUndefined()
+    expect(messageError('Quero cobertura para vidros.')).toBeUndefined()
+  })
+
+  it('rejects long runs of the same character', () => {
+    expect(messageError('dddddddddddddddd')).toBeDefined()
   })
 })
 
@@ -212,6 +309,8 @@ describe('quoteSteps', () => {
       'name',
       'phone',
       'insurance',
+      'extras',
+      'message',
       'consent',
     ])
   })
@@ -228,8 +327,17 @@ describe('stepErrors', () => {
     expect(Object.keys(stepErrors(emptyQuoteValues, 2))).toEqual(['consent'])
   })
 
-  it('never blocks the optional details step', () => {
+  it('never blocks the optional details step when it is empty', () => {
     expect(stepErrors(emptyQuoteValues, insuranceStep)).toEqual({})
+  })
+
+  it('blocks the details step when an answer makes no sense', () => {
+    expect(Object.keys(stepErrors({ ...valid, extras: { year: '8888' } }, insuranceStep))).toEqual([
+      'extras',
+    ])
+    expect(Object.keys(stepErrors({ ...valid, message: 'dddddddddd' }, insuranceStep))).toEqual([
+      'message',
+    ])
   })
 
   it('returns nothing for an unknown step', () => {
@@ -278,5 +386,46 @@ describe('isStepDone', () => {
     expect(isStepDone(valid, passed, 0)).toBe(true)
     expect(isStepDone({ ...valid, name: '' }, passed, 0)).toBe(false)
     expect(isStepDone(valid, passed, insuranceStep)).toBe(false)
+  })
+})
+
+describe('localized copy', () => {
+  const englishFields = localizeQuoteFields(quoteExtraFields, enContent.quoteFields)
+
+  it('writes the errors with the messages it receives', () => {
+    const errors = validateQuote(emptyQuoteValues, en.quote.errors)
+
+    expect(errors.name).toBe(en.quote.errors.nameMissing)
+    expect(errors.phone).toBe(en.quote.errors.phone)
+    expect(nameError('Maria', en.quote.errors)).toBeUndefined()
+    expect(messageError('aaaaaaaaaa', en.quote.errors)).toBe(en.quote.errors.message)
+  })
+
+  it('fills the range of number errors', () => {
+    const nextYear = new Date().getFullYear() + 1
+
+    expect(extraFieldError(field('year'), '1949', en.quote.errors)).toBe(
+      `Use a value between 1950 and ${nextYear}.`,
+    )
+  })
+
+  it('reads the fields from the map it receives', () => {
+    expect(extraFieldsFor('auto', englishFields).map((item) => item.id)).toEqual(
+      extraFieldsFor('auto').map((item) => item.id),
+    )
+    expect(extraFieldsFor('auto', englishFields)[0]?.label).toBe('Make and model')
+  })
+
+  it('shows option labels while keeping the Portuguese values', () => {
+    const use = extraFieldsFor('auto', englishFields).find((item) => item.id === 'use')
+
+    if (!use) {
+      throw new Error('Missing auto field use')
+    }
+
+    expect(optionLabel(use, 'Aplicativo')).toBe('Rideshare app')
+    expect(optionLabel(field('use'), 'Aplicativo')).toBe('Aplicativo')
+    expect(optionLabel(field('model'), 'Onix')).toBe('Onix')
+    expect(extraFieldError(use, 'Aplicativo')).toBeUndefined()
   })
 })

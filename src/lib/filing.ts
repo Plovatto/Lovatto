@@ -28,11 +28,3 @@ export function tabKeyTarget(key: string, index: number, total: number): number 
 
   return undefined
 }
-
-export function snapIndex(scrollLeft: number, span: number, total: number): number {
-  if (span <= 0 || total <= 0) {
-    return 0
-  }
-
-  return Math.min(total - 1, Math.max(0, Math.round(scrollLeft / span)))
-}

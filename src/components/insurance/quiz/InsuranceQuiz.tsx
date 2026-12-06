@@ -13,6 +13,7 @@ import { QuizFlow } from '@/components/insurance/quiz/QuizFlow'
 import { QuizLineChips } from '@/components/insurance/quiz/QuizLineChips'
 import { easeOutExpo } from '@/components/motion/easing'
 import { stampClasses, stampIconClasses } from '@/components/stamp-styles'
+import { CopyProvider, type IslandCopy, useUi } from '@/i18n/CopyProvider'
 import { cssVariable } from '@/lib/css-variable'
 
 const panelTransition = {
@@ -31,7 +32,20 @@ interface QuizSession {
   slug: string | undefined
 }
 
-export function InsuranceQuiz() {
+interface InsuranceQuizProps {
+  copy?: IslandCopy | undefined
+}
+
+export function InsuranceQuiz({ copy }: InsuranceQuizProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <InsuranceQuizBody />
+    </CopyProvider>
+  )
+}
+
+function InsuranceQuizBody() {
+  const ui = useUi()
   const [session, setSession] = useState<QuizSession | undefined>(undefined)
   const panelId = useId()
   const titleId = useId()
@@ -59,7 +73,7 @@ export function InsuranceQuiz() {
                 className="flex w-fit items-baseline gap-3"
               >
                 <span className={filingNumberClasses}>00</span>
-                <span className={quizLabelClasses}>Diagnóstico · sem cadastro</span>
+                <span className={quizLabelClasses}>{ui.quiz.eyebrow}</span>
               </span>
               <h3
                 id={titleId}
@@ -67,11 +81,11 @@ export function InsuranceQuiz() {
                 style={cssVariable('--i', 5)}
                 className={quizRowTitleClasses}
               >
-                Não sabe por onde começar? Faça um diagnóstico em{' '}
+                {ui.quiz.titleStart}{' '}
                 <em className="font-serif font-normal tracking-normal text-accent italic">
-                  1 minuto
+                  {ui.quiz.titleEmphasis}
                 </em>
-                .
+                {ui.quiz.titleEnd}
               </h3>
               <AnimatePresence initial={false}>
                 {open ? undefined : (
@@ -83,7 +97,11 @@ export function InsuranceQuiz() {
                 )}
               </AnimatePresence>
             </div>
-            <div data-motion="stamp" style={cssVariable('--i', 7)} className="lg:justify-self-end">
+            <div
+              data-motion="stamp"
+              style={cssVariable('--i', 7)}
+              className={`lg:justify-self-end ${open ? 'lg:self-end' : ''}`}
+            >
               <button
                 type="button"
                 aria-expanded={open}
@@ -102,7 +120,7 @@ export function InsuranceQuiz() {
                     <Icon name="check" className={stampIconClasses.sm} />
                   </span>
                 )}
-                {open ? 'Fechar diagnóstico' : 'Fazer o diagnóstico'}
+                {open ? ui.quiz.close : ui.quiz.open}
               </button>
             </div>
           </div>

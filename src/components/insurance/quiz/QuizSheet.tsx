@@ -14,6 +14,7 @@ import { QuizTypedText } from '@/components/insurance/quiz/QuizTypedText'
 import { contact } from '@/data/contact'
 import type { Insurance } from '@/data/insurances'
 import type { QuizQuestion } from '@/data/quiz'
+import { useUi } from '@/i18n/CopyProvider'
 import { type QuizAnswer, diagnosisCountLabel } from '@/lib/quiz'
 
 const ghostFields = ['w-16', 'w-24', 'w-20'] as const
@@ -33,11 +34,12 @@ interface QuizSheetProps {
 }
 
 export function QuizSheet({ insurance, questions, answers, currentId }: QuizSheetProps) {
+  const ui = useUi()
   const [open, setOpen] = useState(false)
   const [scope, animate] = useAnimate<HTMLDivElement>()
   const previousCount = useRef(answers.length)
   const contentId = useId()
-  const countLabel = diagnosisCountLabel(answers.length)
+  const countLabel = diagnosisCountLabel(answers.length, ui.quiz)
 
   useEffect(() => {
     if (answers.length > previousCount.current) {
@@ -56,7 +58,7 @@ export function QuizSheet({ insurance, questions, answers, currentId }: QuizShee
 
   return (
     <aside
-      aria-label="Ficha do diagnóstico"
+      aria-label={ui.quiz.sheet.title}
       className="order-first self-start lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:order-none"
     >
       <button
@@ -74,7 +76,7 @@ export function QuizSheet({ insurance, questions, answers, currentId }: QuizShee
           )}
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-          {insurance ? insurance.name : 'Ficha do diagnóstico'}
+          {insurance ? insurance.name : ui.quiz.sheet.title}
           <span className="ml-2 font-mono text-[11px] font-normal tracking-[0.08em] text-graphite">
             {countLabel}
           </span>
@@ -90,14 +92,14 @@ export function QuizSheet({ insurance, questions, answers, currentId }: QuizShee
         className={`${open ? 'mt-3 flex' : 'hidden'} flex-col rounded-2xl bg-paper p-6 ring-1 ring-ink/10 lg:mt-0 lg:flex xl:p-7`}
       >
         <div className={`flex items-center justify-between gap-3 ${quizLabelClasses}`}>
-          <span>Ficha do diagnóstico</span>
+          <span>{ui.quiz.sheet.title}</span>
           <span className="tabular-nums">
             {insurance ? `${answers.length}/${questions.length}` : '—'}
           </span>
         </div>
         <span aria-hidden="true" className={`mt-4 block ${filingRuleClasses}`} />
         <div className="flex flex-col gap-2 py-5">
-          <span className={`${quizFieldLabelClasses} text-accent`}>Bem analisado</span>
+          <span className={`${quizFieldLabelClasses} text-accent`}>{ui.quiz.sheet.subject}</span>
           <AnimatePresence mode="wait" initial={false}>
             {insurance ? (
               <m.p
@@ -113,7 +115,7 @@ export function QuizSheet({ insurance, questions, answers, currentId }: QuizShee
                 {...nameMotion}
                 className="font-serif text-[40px] leading-none tracking-[-0.01em] text-ink/20 italic"
               >
-                Seu seguro
+                {ui.quiz.sheet.placeholder}
               </m.p>
             )}
           </AnimatePresence>
@@ -140,9 +142,7 @@ export function QuizSheet({ insurance, questions, answers, currentId }: QuizShee
                 <span className="block h-px bg-stone" />
               </div>
             ))}
-            <p className="text-sm leading-relaxed text-graphite">
-              Cada resposta vira uma linha desta ficha.
-            </p>
+            <p className="text-sm leading-relaxed text-graphite">{ui.quiz.sheet.emptyHint}</p>
           </div>
         )}
         <div className="mt-7 flex flex-col gap-2">

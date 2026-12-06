@@ -1,6 +1,6 @@
 ---
 import ReviewNote from '@/components/sections/reviews/ReviewNote.astro'
-import { reviews } from '@/data/reviews'
+import { copyFor } from '@/i18n/copy'
 import { cssVariable } from '@/lib/css-variable'
 import { rotateList } from '@/lib/reviews'
 
@@ -9,6 +9,9 @@ interface Props {
 }
 
 const { class: className } = Astro.props
+
+const page = copyFor(Astro.url)
+const { ui, reviews } = page
 
 const tilts = ['-1.4deg', '0.9deg', '-0.6deg', '1.3deg', '-1deg', '0.5deg', '1.5deg']
 const copies = [0, 1]
@@ -40,7 +43,7 @@ const columns = [
 ---
 
 <div data-review-mural class:list={['review-mural relative flex min-w-0 flex-col', className]}>
-  <ul class="sr-only" aria-label="Avaliações de clientes no Google">
+  <ul class="sr-only" aria-label={ui.reviews.list}>
     {reviews.map((review) => (
       <li>
         <ReviewNote review={review} />
@@ -59,12 +62,8 @@ const columns = [
             {copies.map(() => (
               <div class="mural-copy">
                 {column.notes.map((note, index) => (
-                  <div
-                    data-motion="pin"
-                    style={cssVariable('--i', 7 + index)}
-                    class="w-[17rem] shrink-0 sm:w-auto motion-reduce:w-auto"
-                  >
-                    <ReviewNote {...note} />
+                  <div data-motion="pin" style={cssVariable('--i', 7 + index)} class="shrink-0">
+                    <ReviewNote {...note} class="max-sm:rotate-0" />
                   </div>
                 ))}
               </div>
@@ -78,18 +77,18 @@ const columns = [
 
 <style>
   .mural-viewport {
-    --mural-fade: to right;
-    --mural-shift-x: -50%;
-    --mural-shift-y: 0;
-
+    height: 28rem;
     overflow: hidden;
-    padding-block: 1rem;
-    mask-image: linear-gradient(var(--mural-fade), transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .mural-column {
+    padding-inline: 0.125rem;
   }
 
   .mural-track {
     display: flex;
-    width: max-content;
+    flex-direction: column;
     animation: mural-drift var(--mural-duration, 64s) linear infinite;
     animation-play-state: paused;
     will-change: transform;
@@ -101,9 +100,9 @@ const columns = [
 
   .mural-copy {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
     gap: 1rem;
-    padding-inline-end: 1rem;
+    padding-block-end: 1rem;
   }
 
   .review-mural[data-in-view='true'] .mural-track {
@@ -116,12 +115,7 @@ const columns = [
 
   @media (width >= 40rem) {
     .mural-viewport {
-      --mural-fade: to bottom;
-      --mural-shift-x: 0;
-      --mural-shift-y: -50%;
-
       height: 30rem;
-      padding-block: 0;
     }
 
     .mural-columns {
@@ -133,18 +127,6 @@ const columns = [
     .mural-column {
       padding-inline: 0.5rem;
     }
-
-    .mural-track {
-      flex-direction: column;
-      width: auto;
-    }
-
-    .mural-copy {
-      flex-direction: column;
-      align-items: stretch;
-      padding-inline-end: 0;
-      padding-block-end: 1rem;
-    }
   }
 
   @media (width >= 64rem) {
@@ -155,23 +137,12 @@ const columns = [
 
   @media (prefers-reduced-motion: reduce) {
     .mural-viewport {
-      --mural-fade: to bottom;
-
       height: 26rem;
     }
 
     .mural-track {
-      flex-direction: column;
-      width: auto;
       animation: none;
       will-change: auto;
-    }
-
-    .mural-copy {
-      flex-direction: column;
-      align-items: stretch;
-      padding-inline-end: 0;
-      padding-block-end: 1rem;
     }
 
     .mural-copy + .mural-copy {
@@ -181,7 +152,7 @@ const columns = [
 
   @keyframes mural-drift {
     to {
-      transform: translate3d(var(--mural-shift-x), var(--mural-shift-y), 0);
+      transform: translate3d(0, -50%, 0);
     }
   }
 </style>

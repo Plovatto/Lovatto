@@ -1,12 +1,19 @@
 import { ExtraControl } from '@/components/contact/ExtraControl'
-import type { QuoteExtraField } from '@/data/quote-fields'
+import { type QuoteExtraField, quoteExtraFields } from '@/data/quote-fields'
+import { useCopyValue, useUi } from '@/i18n/CopyProvider'
 import { extraFieldsFor } from '@/lib/quote-form'
 
 interface QuoteExtrasProps {
   insurance: string
   answers: Readonly<Record<string, string>>
+  errors: Readonly<Record<string, string>>
   idPrefix: string
   onAnswerChange: (field: QuoteExtraField, value: string) => void
+  onAnswerBlur: (field: QuoteExtraField) => void
+}
+
+export function extraControlId(idPrefix: string, fieldId: string): string {
+  return `${idPrefix}-extra-${fieldId}`
 }
 
 function fieldClasses(field: QuoteExtraField): string {
@@ -16,20 +23,32 @@ function fieldClasses(field: QuoteExtraField): string {
   return `${span} ${stacking}`.trim()
 }
 
-export function QuoteExtras({ insurance, answers, idPrefix, onAnswerChange }: QuoteExtrasProps) {
+export function QuoteExtras({
+  insurance,
+  answers,
+  errors,
+  idPrefix,
+  onAnswerChange,
+  onAnswerBlur,
+}: QuoteExtrasProps) {
+  const ui = useUi()
+  const quoteFields = useCopyValue('quoteFields', quoteExtraFields)
+
   return (
     <div
       role="group"
-      aria-label="Detalhes para agilizar a cotação"
-      className="grid gap-4 sm:grid-cols-2 sm:gap-x-3"
+      aria-label={ui.quote.extras}
+      className="grid items-end gap-y-6 sm:grid-cols-2 sm:gap-x-6"
     >
-      {extraFieldsFor(insurance).map((field) => (
+      {extraFieldsFor(insurance, quoteFields).map((field) => (
         <div key={field.id} className={fieldClasses(field)}>
           <ExtraControl
             field={field}
-            id={`${idPrefix}-extra-${field.id}`}
+            id={extraControlId(idPrefix, field.id)}
             value={answers[field.id] ?? ''}
+            error={errors[field.id]}
             onValueChange={(value) => onAnswerChange(field, value)}
+            onBlur={() => onAnswerBlur(field)}
           />
         </div>
       ))}

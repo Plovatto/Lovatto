@@ -84,11 +84,18 @@ export function openIntroGate(
     return
   }
 
-  document.documentElement.dataset.intro = 'intro' satisfies IntroPhase
+  const root = document.documentElement
+  const waiting: IntroPhase = 'intro'
+
+  root.dataset.intro = waiting
 
   const finish = () => end(config)
   const options = { capture: true, passive: true }
-  const timer = window.setTimeout(finish, config.maxMilliseconds)
+  const timer = window.setTimeout(() => {
+    if (root.dataset.intro === waiting) {
+      finish()
+    }
+  }, config.maxMilliseconds)
 
   config.skipEvents.forEach((type) => window.addEventListener(type, finish, options))
   window.addEventListener(

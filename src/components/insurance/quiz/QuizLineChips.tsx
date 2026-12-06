@@ -3,6 +3,8 @@ import { useId, useState } from 'react'
 import { InsuranceIcon } from '@/components/insurance/InsuranceIcon'
 import { quizLabelClasses } from '@/components/insurance/quiz/quiz-styles'
 import { insurances } from '@/data/insurances'
+import { useCopyValue, useUi } from '@/i18n/CopyProvider'
+import { formatCopy } from '@/i18n/format'
 import { cssVariable } from '@/lib/css-variable'
 
 import '@/styles/insurance-lines.css'
@@ -12,22 +14,24 @@ interface QuizLineChipsProps {
 }
 
 export function QuizLineChips({ onPick }: QuizLineChipsProps) {
+  const ui = useUi()
+  const localizedInsurances = useCopyValue('insurances', insurances)
   const [active, setActive] = useState<string | undefined>(undefined)
   const labelId = useId()
 
   return (
-    <div className="flex min-w-0 items-center gap-4 pt-1">
-      <span id={labelId} className={`${quizLabelClasses} hidden shrink-0 sm:inline`}>
-        Ou comece por
+    <div className="flex min-w-0 flex-col items-start gap-2 pt-1 sm:flex-row sm:items-center sm:gap-4">
+      <span id={labelId} className={`${quizLabelClasses} shrink-0`}>
+        {ui.quiz.chipsLead}
       </span>
       <span aria-hidden="true" className="hidden h-px w-6 shrink-0 bg-ink/15 sm:block" />
       <div
         role="group"
         aria-labelledby={labelId}
         style={cssVariable('--stage-span', '1.4s')}
-        className="-my-1 flex min-w-0 [scrollbar-width:none] gap-1 overflow-x-auto py-1 sm:overflow-visible"
+        className="-my-1 grid w-full min-w-0 grid-cols-4 justify-items-center gap-y-1 py-1 sm:flex sm:w-auto sm:gap-1 sm:overflow-visible"
       >
-        {insurances.map((insurance, index) => (
+        {localizedInsurances.map((insurance, index) => (
           <span
             key={insurance.slug}
             data-motion="rise"
@@ -36,7 +40,7 @@ export function QuizLineChips({ onPick }: QuizLineChipsProps) {
           >
             <button
               type="button"
-              aria-label={`Diagnóstico de ${insurance.name}`}
+              aria-label={formatCopy(ui.quiz.chip, { name: insurance.name })}
               data-active={active === insurance.slug}
               onClick={() => onPick(insurance.slug)}
               onPointerEnter={() => setActive(insurance.slug)}

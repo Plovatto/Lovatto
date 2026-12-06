@@ -3,6 +3,7 @@ import { m } from 'motion/react'
 import type { PolicyTone } from '@/components/hero/PolicyCard'
 import { Icon } from '@/components/icons/Icon'
 import { stampClasses, stampIconClasses } from '@/components/stamp-styles'
+import { useUi } from '@/i18n/CopyProvider'
 
 const inkDrops = Array.from({ length: 9 }, (_, index) => {
   const angle = (index / 9) * Math.PI * 2 + (index % 2) * 0.4
@@ -23,6 +24,7 @@ interface ProtectedStampProps {
 }
 
 export function ProtectedStamp({ tone, delay, splatter }: ProtectedStampProps) {
+  const ui = useUi()
   const color = tone === 'red' ? 'text-white' : 'text-accent'
 
   return (
@@ -57,7 +59,7 @@ export function ProtectedStamp({ tone, delay, splatter }: ProtectedStampProps) {
       ))}
       <span className={stampClasses('md')}>
         <Icon name="shield" className={stampIconClasses.md} />
-        Protegido
+        {ui.policy.stamp}
       </span>
     </m.span>
   )

@@ -1,3 +1,6 @@
+import type { Dictionary } from '@/i18n/dictionary'
+import { pt } from '@/i18n/pt'
+
 export type CursorMode = 'default' | 'link' | 'text' | 'drag'
 
 export interface LabelElement {
@@ -43,26 +46,31 @@ export function cursorModeFor(target: ClosestTarget | null): CursorMode {
   return 'default'
 }
 
-function anchorLabel(anchor: LabelElement): string {
+export type CursorLabels = Dictionary['cursor']
+
+function anchorLabel(anchor: LabelElement, labels: CursorLabels): string {
   const href = (anchor.getAttribute('href') ?? '').toLowerCase()
   const text = (anchor.textContent ?? '').toLowerCase()
 
   if (href.startsWith('tel:')) {
-    return 'LIGAR'
+    return labels.call
   }
 
   if (href.includes('wa.me') || href.includes('whatsapp')) {
-    return 'CONVERSAR'
+    return labels.chat
   }
 
-  if (href.includes('#contato') || text.includes('cot')) {
-    return 'COTAR'
+  if (href.includes('#contato') || text.includes(labels.quoteKeyword)) {
+    return labels.quote
   }
 
-  return 'VER'
+  return labels.view
 }
 
-export function cursorLabelFor(target: ClosestTarget | null): string | null {
+export function cursorLabelFor(
+  target: ClosestTarget | null,
+  labels: CursorLabels = pt.cursor,
+): string | null {
   if (!target) {
     return null
   }
@@ -74,17 +82,17 @@ export function cursorLabelFor(target: ClosestTarget | null): string | null {
   }
 
   if (target.closest(dragSelector)) {
-    return 'ARRASTE'
+    return labels.drag
   }
 
   const anchor = target.closest(anchorSelector)
 
   if (anchor) {
-    return anchorLabel(anchor)
+    return anchorLabel(anchor, labels)
   }
 
   if (target.closest(pressableSelector) || target.closest('[data-cursor="link"]')) {
-    return 'CLICAR'
+    return labels.click
   }
 
   return null

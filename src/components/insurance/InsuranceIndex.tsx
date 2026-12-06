@@ -15,6 +15,7 @@ import {
   useState,
 } from 'react'
 
+import { useMediaQuery } from '@/components/hooks/useMediaQuery'
 import { FilingCard } from '@/components/insurance/FilingCard'
 import {
   filingBarClasses,
@@ -25,6 +26,7 @@ import { InsuranceIcon } from '@/components/insurance/InsuranceIcon'
 import { QuoteLink } from '@/components/insurance/QuoteLink'
 import { StepsRail } from '@/components/sections/how-it-works/StepsRail'
 import { insurances } from '@/data/insurances'
+import { useCopyValue, useUi } from '@/i18n/CopyProvider'
 import { cssVariable } from '@/lib/css-variable'
 import { wrapIndex } from '@/lib/deck'
 import { filingNumber, tabKeyTarget } from '@/lib/filing'
@@ -36,6 +38,13 @@ const hoverIntentMilliseconds = 90
 const scrollIdleMilliseconds = 2500
 const manualHoldMilliseconds = 4000
 const autoplayMilliseconds = 2800
+const sideBySideQuery = '(min-width: 48rem)'
+const pinnableQuery = '(min-height: 30rem)'
+
+const trackClasses = 'h-[340svh] motion-reduce:h-auto md:h-[300vh] md:motion-reduce:h-auto'
+
+const pinClasses =
+  'sticky top-[calc(var(--nav-height)+0.5rem)] h-[calc(100svh-var(--nav-height)-0.5rem)] pb-16 motion-reduce:static motion-reduce:h-auto motion-reduce:pb-0 md:h-auto md:pb-0 md:top-[max(calc(var(--nav-height)_+_2rem),calc(50svh_+_var(--nav-height)_/_2_-_14rem))]'
 
 const flipTransition = {
   type: 'spring',
@@ -74,6 +83,8 @@ function tabId(slug: string): string {
 }
 
 export function InsuranceIndex() {
+  const ui = useUi()
+  const localizedInsurances = useCopyValue('insurances', insurances)
   const [selection, setSelection] = useState<Selection>({ index: 0, direction: 1, touched: false })
   const track = useRef<HTMLDivElement>(null)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
@@ -81,9 +92,13 @@ export function InsuranceIndex() {
   const idleTimer = useRef<number | undefined>(undefined)
   const autoplayTimer = useRef<number | undefined>(undefined)
   const engaged = useRef(false)
+  const scrollIndex = useRef<number | undefined>(undefined)
   const reducedMotion = useReducedMotion()
+  const sideBySide = useMediaQuery(sideBySideQuery, true)
+  const pinnable = useMediaQuery(pinnableQuery, true)
+  const scrollDriven = pinnable && reducedMotion !== true
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] })
-  const current = insurances[selection.index]
+  const current = localizedInsurances[selection.index]
 
   useEffect(
     () => () => {
@@ -93,6 +108,20 @@ export function InsuranceIndex() {
     },
     [],
   )
+
+  useEffect(() => {
+    const tab = tabs.current[selection.index]
+    const list = tab?.parentElement
+
+    if (sideBySide || !tab || !list || list.scrollWidth <= list.clientWidth) {
+      return
+    }
+
+    list.scrollTo({
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+      behavior: reducedMotion === true ? 'auto' : 'smooth',
+    })
+  }, [selection.index, reducedMotion, sideBySide])
 
   function show(index: number, direction?: number) {
     setSelection((previous) =>
@@ -133,7 +162,7 @@ export function InsuranceIndex() {
   function scheduleAutoplay(delay: number) {
     stopAutoplay()
 
-    if (reducedMotion === true) {
+    if (!scrollDriven) {
       return
     }
 
@@ -148,11 +177,17 @@ export function InsuranceIndex() {
   }
 
   useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    if (reducedMotion === true) {
+    if (!scrollDriven) {
       return
     }
 
-    show(activeStepIndex(progress, total))
+    const index = activeStepIndex(progress, total)
+
+    if (index !== scrollIndex.current) {
+      scrollIndex.current = index
+      show(index)
+    }
+
     scheduleAutoplay(scrollIdleMilliseconds)
   })
 
@@ -203,23 +238,26 @@ export function InsuranceIndex() {
       ref={track}
       data-stage-root
       suppressHydrationWarning
-      className="relative h-[300vh] motion-reduce:h-auto"
+      className={`relative ${pinnable ? trackClasses : ''}`}
     >
-      <div className="sticky top-[max(calc(var(--nav-height)_+_2rem),calc(50svh_+_var(--nav-height)_/_2_-_14rem))] motion-reduce:static">
+      <div className={`flex flex-col justify-center-safe md:block ${pinnable ? pinClasses : ''}`}>
         <div
           onFocus={handleFocus}
           onBlur={handleBlur}
-          className="grid w-full max-w-[880px] grid-cols-[minmax(0,1fr)_248px] items-start gap-14 xl:grid-cols-[minmax(0,1fr)_272px] xl:gap-20"
+          className="flex min-h-0 w-full flex-1 flex-col gap-4 md:grid md:max-w-[880px] md:grid-cols-[minmax(0,1fr)_248px] md:items-start md:gap-10 lg:gap-14 xl:grid-cols-[minmax(0,1fr)_272px] xl:gap-20"
         >
-          <div className="relative pl-5 motion-reduce:pl-0">
-            <StepsRail progress={scrollYProgress} className="inset-y-0 motion-reduce:hidden" />
+          <div className="relative flex flex-col gap-3 md:block md:pl-5 md:motion-reduce:pl-0">
+            <StepsRail
+              progress={scrollYProgress}
+              className={`inset-y-0 hidden ${pinnable ? 'md:block md:motion-reduce:hidden' : ''}`}
+            />
             <div
               role="tablist"
-              aria-orientation="vertical"
-              aria-label="Ramos de seguro"
-              className="flex flex-col"
+              aria-orientation={sideBySide ? 'vertical' : 'horizontal'}
+              aria-label={ui.insuranceLines.tabs}
+              className="relative -mx-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 sm:ml-0 sm:pl-0 md:mx-0 md:flex-col md:gap-0 md:overflow-visible md:px-0"
             >
-              {insurances.map((insurance, index) => {
+              {localizedInsurances.map((insurance, index) => {
                 const selected = index === selection.index
 
                 return (
@@ -240,34 +278,34 @@ export function InsuranceIndex() {
                     onKeyDown={handleKeyDown}
                     onPointerEnter={(event) => handlePointerEnter(event, index)}
                     onPointerLeave={cancelHover}
-                    className="group relative grid w-full cursor-pointer grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 rounded-sm py-3 pr-2 pl-4 text-left text-graphite/60 transition-colors duration-300 ease-out-quart hover:text-graphite focus-visible:-outline-offset-2 data-[active=true]:text-ink"
+                    className="group relative flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-stone px-4 text-left text-graphite transition-colors duration-300 ease-out-quart focus-visible:-outline-offset-2 data-[active=true]:border-ink data-[active=true]:bg-ink data-[active=true]:text-cream md:grid md:min-h-0 md:w-full md:grid-cols-[2.25rem_minmax(0,1fr)_auto] md:gap-x-2 md:rounded-sm md:border-0 md:py-3 md:pr-2 md:pl-4 md:text-graphite/60 md:hover:text-graphite md:data-[active=true]:bg-transparent md:data-[active=true]:text-ink"
                   >
                     <span
                       aria-hidden="true"
                       data-motion="rule"
                       style={cssVariable('--i', index)}
-                      className={`absolute inset-x-0 top-0 ${filingRuleClasses}`}
+                      className={`absolute inset-x-0 top-0 max-md:hidden ${filingRuleClasses}`}
                     />
-                    <span aria-hidden="true" className={filingBarClasses} />
+                    <span aria-hidden="true" className={`max-md:hidden ${filingBarClasses}`} />
                     <span
                       data-motion="type"
                       style={cssVariable('--i', index + 1)}
-                      className={filingNumberClasses}
+                      className={`${filingNumberClasses} max-md:group-data-[active=true]:text-cream/70`}
                     >
                       {filingNumber(index)}
                     </span>
-                    <span className="word-mask justify-self-start transition-[translate] duration-500 ease-out-expo group-data-[active=true]:translate-x-1.5">
+                    <span className="word-mask justify-self-start transition-[translate] duration-500 ease-out-expo md:group-data-[active=true]:translate-x-1.5">
                       <span
                         data-motion="word"
                         style={cssVariable('--i', index + 1)}
-                        className="text-[1.375rem] leading-[1.1] font-semibold tracking-[-0.025em] xl:text-[1.5rem]"
+                        className="text-sm font-semibold whitespace-nowrap md:text-[1.375rem] md:leading-[1.1] md:tracking-[-0.025em] xl:text-[1.5rem]"
                       >
                         {insurance.name}
                       </span>
                     </span>
                     <InsuranceIcon
                       name={insurance.icon}
-                      className="insurance-icon size-6 scale-75 text-accent opacity-0 transition-[opacity,scale] duration-500 ease-out-expo group-data-[active=true]:scale-100 group-data-[active=true]:opacity-100"
+                      className="insurance-icon size-6 scale-75 text-accent opacity-0 transition-[opacity,scale] duration-500 ease-out-expo group-data-[active=true]:scale-100 group-data-[active=true]:opacity-100 max-md:hidden"
                     />
                   </button>
                 )
@@ -276,20 +314,25 @@ export function InsuranceIndex() {
                 aria-hidden="true"
                 data-motion="rule"
                 style={cssVariable('--i', total)}
-                className={filingRuleClasses}
+                className={`max-md:hidden ${filingRuleClasses}`}
               />
             </div>
+            <StepsRail
+              axis="x"
+              progress={scrollYProgress}
+              className={`motion-reduce:hidden md:hidden ${pinnable ? 'block' : 'hidden'}`}
+            />
           </div>
           <div
             role="tabpanel"
             id={panelId}
             aria-labelledby={tabId(current.slug)}
-            className="flex flex-col items-start gap-5"
+            className="filing-panel flex flex-1 flex-col items-center justify-center-safe gap-4 md:items-start md:justify-start md:gap-5"
           >
             <div
               data-motion="deal"
               style={cssVariable('--i', 2)}
-              className="relative h-[336px] w-[248px] perspective-[1400px] xl:h-[368px] xl:w-[272px]"
+              className="filing-frame relative perspective-[1400px]"
             >
               <AnimatePresence initial={false} custom={selection.direction}>
                 <m.div
@@ -302,7 +345,7 @@ export function InsuranceIndex() {
                   transition={flipTransition}
                   className="absolute inset-0 origin-bottom"
                 >
-                  <div className="origin-top-left scale-[0.8] xl:scale-[0.877]">
+                  <div className="origin-top-left scale-(--card-scale)">
                     <FilingCard
                       insurance={current}
                       index={selection.index}
@@ -313,7 +356,11 @@ export function InsuranceIndex() {
                 </m.div>
               </AnimatePresence>
             </div>
-            <div data-motion="stamp" style={cssVariable('--i', 4)} className="w-full">
+            <div
+              data-motion="stamp"
+              style={cssVariable('--i', 4)}
+              className="w-full max-w-[max(calc(310px*var(--card-scale)),16.5rem)] md:max-w-[calc(310px*var(--card-scale))]"
+            >
               <QuoteLink insurance={current} size="sm" className="w-full" />
             </div>
           </div>

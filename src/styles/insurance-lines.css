@@ -1,29 +1,43 @@
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view(inline)) {
-    .filing-slide {
-      animation-name: filing-slide-in, filing-slide-out;
-      animation-duration: auto, auto;
-      animation-fill-mode: both, forwards;
-      animation-timing-function: var(--ease-out-quart), cubic-bezier(0.5, 0, 0.75, 0);
-      animation-timeline: view(inline), view(inline);
-      animation-range:
-        entry 0% entry 90%,
-        exit 10% exit 100%;
-    }
+.filing-panel {
+  --card-scale: 1;
+}
+
+.filing-frame {
+  width: calc(310px * var(--card-scale));
+  height: calc(420px * var(--card-scale));
+}
+
+[role='tablist'] [data-motion='rule'][data-depart] {
+  transform: none;
+}
+
+@media (width < 360px) {
+  .filing-panel {
+    --card-scale: 0.88;
   }
 }
 
-@keyframes filing-slide-in {
-  from {
-    opacity: 0.3;
-    transform: translateX(32px) rotate(3deg) scale(0.9);
+@media (width < 48rem) and (height < 720px) {
+  .filing-panel {
+    --card-scale: 0.8;
   }
 }
 
-@keyframes filing-slide-out {
-  to {
-    opacity: 0.3;
-    transform: translateX(-24px) rotate(-3deg) scale(0.9);
+@media (width < 48rem) and (height < 620px) {
+  .filing-panel {
+    --card-scale: 0.64;
+  }
+}
+
+@media (width >= 48rem) {
+  .filing-panel {
+    --card-scale: 0.8;
+  }
+}
+
+@media (width >= 80rem) {
+  .filing-panel {
+    --card-scale: 0.877;
   }
 }
 

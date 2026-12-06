@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/icons/Icon'
 import type { Insurance } from '@/data/insurances'
+import { useUi } from '@/i18n/CopyProvider'
 
 export type PolicyTone = 'red' | 'ink' | 'cream'
 
@@ -58,6 +59,7 @@ interface PolicyCardProps {
 }
 
 export function PolicyCard({ insurance, tone, glare, children }: PolicyCardProps) {
+  const ui = useUi()
   const classes = toneClasses[tone]
   const nameSize = insurance.name.length > 9 ? 'text-[50px]' : 'text-[58px]'
 
@@ -67,7 +69,7 @@ export function PolicyCard({ insurance, tone, glare, children }: PolicyCardProps
       className={`relative flex h-[420px] w-[310px] flex-col justify-between overflow-hidden rounded-2xl p-[30px] shadow-[0_32px_60px_-24px_rgba(24,22,26,0.38)] ${classes.card}`}
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] tracking-[0.2em] opacity-70">SEGURO</span>
+        <span className="font-mono text-[11px] tracking-[0.2em] opacity-70">{ui.policy.kind}</span>
         <span
           className={`rounded-[4px] px-[7px] pt-0.5 pb-1 text-lg leading-none font-extralight tracking-[-0.04em] ${classes.mark}`}
         >

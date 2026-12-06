@@ -18,12 +18,16 @@ const words = title.trim().split(/\s+/)
 ---
 
 <header class:list={[clauseGridClasses, className]}>
-  <span data-motion="rule" aria-hidden="true" class="col-span-2 mb-6 h-px bg-ink/20 lg:mb-8"></span>
+  <span
+    data-motion="rule"
+    aria-hidden="true"
+    class="col-span-full mb-6 h-px bg-ink/20 lg:mb-8"
+  ></span>
   <span
     data-motion="type"
     style="--i: 1"
     aria-hidden="true"
-    class="pt-[0.6em] font-mono text-xs tracking-[0.06em] text-accent tabular-nums lg:text-[13px]"
+    class="mb-4 font-mono sm:mb-0 sm:pt-[0.6em] text-xs tracking-[0.06em] text-accent tabular-nums lg:text-[13px]"
   >
     § {clause}
   </span>

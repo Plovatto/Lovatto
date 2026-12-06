@@ -5,10 +5,6 @@ const lockedClass = 'scroll-locked'
 let lenis: Lenis | null = null
 let initialized = false
 
-function getNavOffset(): number {
-  return Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
-}
-
 function syncWithMotionPreference(query: MediaQueryList | MediaQueryListEvent): void {
   if (query.matches) {
     lenis?.destroy()
@@ -27,7 +23,7 @@ function scrollToHash(hash: string): boolean {
   }
 
   if (lenis) {
-    lenis.scrollTo(target, { offset: -getNavOffset() })
+    lenis.scrollTo(target)
   } else {
     target.scrollIntoView({ block: 'start' })
   }

@@ -1,26 +1,33 @@
 ---
 import ReviewStars from '@/components/sections/reviews/ReviewStars.astro'
 import { googleProfile } from '@/data/reviews'
+import { copyFor } from '@/i18n/copy'
+import { formatCopy } from '@/i18n/format'
 import { roundedReviewCount } from '@/lib/reviews'
 
+const page = copyFor(Astro.url)
+const { ui } = page
+
 const spokenCount = roundedReviewCount(googleProfile.reviewCount)
+const rating = new Intl.NumberFormat(page.settings.htmlLang, { minimumFractionDigits: 1 }).format(
+  googleProfile.rating,
+)
+const countLabel = formatCopy(ui.reviews.countLabel, { count: spokenCount })
 ---
 
-<div class="flex flex-col gap-2">
-  <div data-motion="rise" style="--i: 8" class="flex items-center gap-4">
+<div class="flex flex-col gap-2 max-sm:gap-1 max-sm:rounded-2xl max-sm:bg-paper max-sm:px-4 max-sm:pt-4 max-sm:ring-1 max-sm:ring-stone">
+  <div data-motion="rise" style="--i: 8" class="flex items-center gap-3 sm:gap-4">
     <p
       aria-hidden="true"
-      class="text-[56px] leading-none font-extrabold tracking-[-0.05em] text-ink tabular-nums"
+      class="text-[40px] leading-none sm:text-[56px] font-extrabold tracking-[-0.05em] text-ink tabular-nums"
     >
-      {googleProfile.ratingDisplay}
+      {rating}
     </p>
     <div class="flex flex-col gap-2">
-      <span class="sr-only">
-        Nota {googleProfile.ratingDisplay} no Google · mais de {spokenCount} avaliações
-      </span>
+      <span class="sr-only">{formatCopy(ui.reviews.spoken, { rating, count: spokenCount })}</span>
       <ReviewStars class="gap-1" starClass="size-5" popOrder={9} />
       <p aria-hidden="true" class="font-mono text-[11px] tracking-[0.06em] text-graphite uppercase">
-        Nota no Google · {googleProfile.countLabel}
+        {formatCopy(ui.reviews.badge, { countLabel })}
       </p>
     </div>
   </div>
@@ -30,8 +37,8 @@ const spokenCount = roundedReviewCount(googleProfile.reviewCount)
     href={googleProfile.url}
     target="_blank"
     rel="noopener noreferrer"
-    class="inline-flex min-h-11 w-fit items-center rounded-sm font-mono text-xs tracking-[0.06em] text-accent uppercase underline-offset-4 hover:underline"
+    class="inline-flex min-h-11 w-fit items-center max-sm:w-full max-sm:border-t max-sm:border-ink/10 rounded-sm font-mono text-xs tracking-[0.06em] text-accent uppercase underline-offset-4 hover:underline"
   >
-    Ver avaliações no Google ↗
+    {ui.reviews.seeAll}
   </a>
 </div>

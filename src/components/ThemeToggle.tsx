@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 
 import { Icon } from '@/components/icons/Icon'
 import { cssEasing, easeInOutCubic } from '@/components/motion/easing'
+import { useUi } from '@/i18n/CopyProvider'
 import {
   type Theme,
   chooseTheme,
@@ -16,9 +17,10 @@ import {
 const revealDuration = 950
 const revealFeather = 80
 const revealClass = 'theme-reveal'
-const revealProperties = ['--reveal-x', '--reveal-y', '--reveal-feather'] as const
 
 const iconTransition = { duration: revealDuration / 1000, ease: easeInOutCubic }
+
+let activeReveal: ViewTransition | null = null
 
 function getServerTheme(): Theme | null {
   return null
@@ -30,20 +32,25 @@ function revealFrom(button: HTMLElement, next: Theme) {
   const x = left + width / 2
   const y = top + height / 2
   const radius = revealRadius(x, y, window.innerWidth, window.innerHeight) + revealFeather
+  const steady = (value: number) => [`${value}px`, `${value}px`]
 
-  root.style.setProperty('--reveal-x', `${x}px`)
-  root.style.setProperty('--reveal-y', `${y}px`)
-  root.style.setProperty('--reveal-feather', `${revealFeather}px`)
   root.classList.add(revealClass)
 
   const transition = document.startViewTransition(() => {
     flushSync(() => chooseTheme(next))
   })
 
+  activeReveal = transition
+
   transition.ready
     .then(() => {
       root.animate(
-        { '--reveal-radius': ['0px', `${radius}px`] },
+        {
+          '--reveal-x': steady(x),
+          '--reveal-y': steady(y),
+          '--reveal-feather': steady(revealFeather),
+          '--reveal-radius': ['0px', `${radius}px`],
+        },
         {
           duration: revealDuration,
           easing: cssEasing(easeInOutCubic),
@@ -57,12 +64,15 @@ function revealFrom(button: HTMLElement, next: Theme) {
   transition.finished
     .catch(() => undefined)
     .finally(() => {
-      root.classList.remove(revealClass)
-      revealProperties.forEach((property) => root.style.removeProperty(property))
+      if (activeReveal === transition) {
+        activeReveal = null
+        root.classList.remove(revealClass)
+      }
     })
 }
 
 export function ThemeToggle() {
+  const ui = useUi()
   const theme = useSyncExternalStore(subscribeTheme, getTheme, getServerTheme)
   const dark = theme === 'dark'
   const hydrated = theme !== null
@@ -84,7 +94,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      aria-label={dark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+      aria-label={dark ? ui.theme.toLight : ui.theme.toDark}
       aria-pressed={dark}
       onClick={handleClick}
       className="relative grid size-12 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full bg-paper text-ink ring-1 ring-ink/12 transition-[transform,background-color,color] duration-200 ease-out-quart ring-inset hover:text-accent active:scale-95"
