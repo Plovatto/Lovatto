@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { insurances } from '@/data/insurances'
 import type { QuoteExtraField } from '@/data/quote-fields'
 import { type QuoteValues, extraFieldsFor } from '@/lib/quote-form'
 import {
@@ -128,6 +129,26 @@ describe('insuranceNameOf', () => {
 
   it('falls back to the slug for an unknown line', () => {
     expect(insuranceNameOf('barco')).toBe('barco')
+  })
+
+  it('reads the name from the list it receives', () => {
+    const lines = insurances.map((item) => ({ ...item, name: item.name.toUpperCase() }))
+
+    expect(insuranceNameOf('moto', lines)).toBe('MOTO')
+  })
+})
+
+describe('site language line', () => {
+  it('stays out of the Portuguese message', () => {
+    expect(buildQuoteMessage(values)).not.toContain('Idioma do site')
+  })
+
+  it('closes the message in Portuguese when the visitor used the English site', () => {
+    const message = buildQuoteMessage(values, 'en')
+
+    expect(message.startsWith(buildQuoteMessage(values))).toBe(true)
+    expect(message.endsWith('Idioma do site: inglês')).toBe(true)
+    expect(new URL(quoteWhatsappUrl(values, 'en')).searchParams.get('text')).toBe(message)
   })
 })
 

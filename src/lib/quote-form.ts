@@ -1,10 +1,26 @@
 import { insurances } from '@/data/insurances'
-import { type QuoteExtraField, quoteExtraFields } from '@/data/quote-fields'
+import {
+  type QuoteExtraField,
+  type QuoteExtraFieldMap,
+  quoteExtraFields,
+} from '@/data/quote-fields'
+import type { Dictionary } from '@/i18n/dictionary'
+import { formatCopy } from '@/i18n/format'
+import { pt } from '@/i18n/pt'
 import { isValidPhone } from '@/lib/phone-mask'
+
+export type QuoteErrorMessages = Dictionary['quote']['errors']
 
 export const CEP_DIGITS = 8
 const CEP_PREFIX_DIGITS = 5
 const DEFAULT_TEXT_MAX_LENGTH = 80
+const MIN_LETTERS = 2
+const MIN_TEXT_LENGTH = 2
+const LETTER = /\p{L}/gu
+const NAME_PATTERN = /^\p{L}[\p{L}\s'’.-]*$/u
+const REPEATED_CHARACTER = /(.)\1{3,}/u
+const REPEATED_DIGITS = /^(\d)\1+$/
+const REPEATED_RUN = /(.)\1{7,}/u
 
 export interface QuoteValues {
   name: string
@@ -15,19 +31,18 @@ export interface QuoteValues {
   extras: Readonly<Record<string, string>>
 }
 
-export type QuoteField = 'name' | 'phone' | 'insurance' | 'consent'
+export type QuoteField = 'name' | 'phone' | 'insurance' | 'extras' | 'message' | 'consent'
 export type QuoteErrors = Partial<Record<QuoteField, string>>
 
 export interface QuoteStep {
-  id: 'you' | 'insurance' | 'send'
-  label: string
+  id: keyof Dictionary['quote']['steps']
   fields: readonly QuoteField[]
 }
 
 export const quoteSteps: readonly QuoteStep[] = [
-  { id: 'you', label: 'Você', fields: ['name', 'phone', 'insurance'] },
-  { id: 'insurance', label: 'Seu seguro', fields: [] },
-  { id: 'send', label: 'Enviar', fields: ['consent'] },
+  { id: 'you', fields: ['name', 'phone', 'insurance'] },
+  { id: 'insurance', fields: ['extras', 'message'] },
+  { id: 'send', fields: ['consent'] },
 ]
 
 export const insuranceStep = quoteSteps.findIndex((step) => step.id === 'insurance')
@@ -48,8 +63,19 @@ export function isInsuranceSlug(value: string): boolean {
   return insurances.some((insurance) => insurance.slug === value)
 }
 
-export function extraFieldsFor(insurance: string): readonly QuoteExtraField[] {
-  return quoteExtraFields[insurance] ?? []
+export function extraFieldsFor(
+  insurance: string,
+  fields: QuoteExtraFieldMap = quoteExtraFields,
+): readonly QuoteExtraField[] {
+  return fields[insurance] ?? []
+}
+
+export function optionLabel(field: QuoteExtraField, value: string): string {
+  if (field.kind !== 'select' && field.kind !== 'choice') {
+    return value
+  }
+
+  return field.optionLabels?.[field.options.indexOf(value)] ?? value
 }
 
 export function maskCep(value: string): string {
@@ -103,23 +129,138 @@ export function withExtraAnswers(
   }, values)
 }
 
-export function validateQuote(values: QuoteValues): QuoteErrors {
-  const errors: QuoteErrors = {}
+function letterCount(value: string): number {
+  return value.match(LETTER)?.length ?? 0
+}
 
-  if (values.name.trim().length < 2) {
-    errors.name = 'Conte como podemos te chamar.'
+function looksLikeNoise(value: string): boolean {
+  return REPEATED_CHARACTER.test(value.toLowerCase())
+}
+
+function isMeaningfulText(value: string, minLetters: number): boolean {
+  return (
+    letterCount(value) >= minLetters && value.length >= MIN_TEXT_LENGTH && !looksLikeNoise(value)
+  )
+}
+
+export function nameError(
+  name: string,
+  messages: QuoteErrorMessages = pt.quote.errors,
+): string | undefined {
+  const value = name.trim()
+
+  if (letterCount(value) < MIN_LETTERS) {
+    return messages.nameMissing
+  }
+
+  if (!NAME_PATTERN.test(value)) {
+    return messages.nameLetters
+  }
+
+  return looksLikeNoise(value) ? messages.nameCheck : undefined
+}
+
+function numberError(
+  value: string,
+  min: number,
+  max: number,
+  messages: QuoteErrorMessages,
+): string | undefined {
+  const number = Number(value)
+
+  return Number.isInteger(number) && number >= min && number <= max
+    ? undefined
+    : formatCopy(messages.number, { min, max })
+}
+
+export function extraFieldError(
+  field: QuoteExtraField,
+  raw: string,
+  messages: QuoteErrorMessages = pt.quote.errors,
+): string | undefined {
+  const value = raw.trim()
+
+  if (!value) {
+    return undefined
+  }
+
+  switch (field.kind) {
+    case 'cep': {
+      const digits = value.replace(/\D/g, '')
+
+      return digits.length === CEP_DIGITS && !REPEATED_DIGITS.test(digits)
+        ? undefined
+        : messages.cep
+    }
+    case 'number':
+      return numberError(value, field.min ?? 1, field.max ?? 10 ** field.maxLength - 1, messages)
+    case 'text':
+      return isMeaningfulText(value, field.minLetters ?? MIN_LETTERS) ? undefined : messages.text
+    case 'select':
+    case 'choice':
+      return field.options.includes(value) ? undefined : messages.choice
+  }
+}
+
+export function messageError(
+  message: string,
+  messages: QuoteErrorMessages = pt.quote.errors,
+): string | undefined {
+  const value = message.trim()
+
+  if (!value) {
+    return undefined
+  }
+
+  return letterCount(value) >= MIN_LETTERS && !REPEATED_RUN.test(value.toLowerCase())
+    ? undefined
+    : messages.message
+}
+
+export function extraErrors(
+  values: QuoteValues,
+  messages: QuoteErrorMessages = pt.quote.errors,
+): Record<string, string> {
+  return Object.fromEntries(
+    extraFieldsFor(values.insurance).flatMap((field) => {
+      const message = extraFieldError(field, values.extras[field.id] ?? '', messages)
+
+      return message === undefined ? [] : [[field.id, message]]
+    }),
+  )
+}
+
+export function validateQuote(
+  values: QuoteValues,
+  messages: QuoteErrorMessages = pt.quote.errors,
+): QuoteErrors {
+  const errors: QuoteErrors = {}
+  const invalidName = nameError(values.name, messages)
+
+  if (invalidName) {
+    errors.name = invalidName
   }
 
   if (!isValidPhone(values.phone)) {
-    errors.phone = 'Informe um WhatsApp válido com DDD.'
+    errors.phone = messages.phone
   }
 
   if (!isInsuranceSlug(values.insurance)) {
-    errors.insurance = 'Escolha o tipo de seguro.'
+    errors.insurance = messages.insurance
+  }
+
+  if (Object.keys(extraErrors(values, messages)).length > 0) {
+    errors.extras = messages.extras
+  }
+
+  const invalidMessage = messageError(values.message, messages)
+
+  if (invalidMessage) {
+    errors.message = invalidMessage
   }
 
   if (!values.consent) {
-    errors.consent = 'Aceite a Política de Privacidade para continuar.'
+    errors.consent = messages.consent
   }
 
   return errors
@@ -129,8 +270,12 @@ export function firstInvalidField(errors: QuoteErrors): QuoteField | undefined {
   return quoteFieldOrder.find((field) => errors[field] !== undefined)
 }
 
-export function stepErrors(values: QuoteValues, step: number): QuoteErrors {
-  const errors = validateQuote(values)
+export function stepErrors(
+  values: QuoteValues,
+  step: number,
+  messages: QuoteErrorMessages = pt.quote.errors,
+): QuoteErrors {
+  const errors = validateQuote(values, messages)
 
   return (quoteSteps[step]?.fields ?? []).reduce<QuoteErrors>((found, field) => {
     const message = errors[field]

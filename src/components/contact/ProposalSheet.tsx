@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { ApprovalStamp } from '@/components/contact/ApprovalStamp'
 import { perforatedTopClasses } from '@/components/contact/field-styles'
 import { easeOutExpo } from '@/components/motion/easing'
+import { useUi } from '@/i18n/CopyProvider'
+import { formatCopy } from '@/i18n/format'
 import { cssVariable } from '@/lib/css-variable'
 
 const PROPOSAL_NUMBER = `${new Date().getFullYear()}·LV`
@@ -14,6 +16,8 @@ interface ProposalSheetProps {
 }
 
 export function ProposalSheet({ stamp, children }: ProposalSheetProps) {
+  const ui = useUi()
+
   return (
     <m.div
       initial={false}
@@ -26,14 +30,17 @@ export function ProposalSheet({ stamp, children }: ProposalSheetProps) {
         className={`${perforatedTopClasses} absolute inset-0 rounded-2xl bg-paper`}
       />
       <div className="relative flex flex-col px-6 pt-8 pb-7 sm:px-10 sm:pt-9 sm:pb-8 lg:h-full lg:px-9 lg:pt-8 lg:pb-7">
-        <header className="mb-5 flex flex-col gap-4">
+        <header className="mb-4 flex flex-col gap-3.5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-1.5">
-              <span className="font-mono text-[11px] tracking-[0.14em] text-graphite uppercase">
-                Proposta de seguro <span className="tabular-nums">· Nº {PROPOSAL_NUMBER}</span>
+              <span className="font-mono text-[10px] tracking-[0.16em] text-graphite uppercase">
+                {ui.policy.proposal} ·{' '}
+                <span className="whitespace-nowrap tabular-nums">
+                  {formatCopy(ui.policy.number, { number: PROPOSAL_NUMBER })}
+                </span>
               </span>
-              <h3 className="text-[22px] leading-[1.15] font-extrabold tracking-[-0.025em] text-balance text-ink">
-                Pedido de cotação grátis
+              <h3 className="text-[20px] leading-[1.15] font-extrabold tracking-[-0.025em] text-balance text-ink">
+                {ui.quote.title}
               </h3>
             </div>
             <div className="relative h-12 w-24 shrink-0 sm:w-[7.5rem]">

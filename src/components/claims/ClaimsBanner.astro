@@ -1,5 +1,9 @@
 ---
 import { ClaimsCall } from '@/components/claims/ClaimsCall'
+import { copyFor, islandProps } from '@/i18n/copy'
+
+const page = copyFor(Astro.url)
+const { ui } = page
 
 const circles = [
   { size: 'size-[300px] sm:size-[380px]', delay: '0s' },
@@ -34,7 +38,7 @@ const circles = [
         style="--i: 1"
         class="text-[30px] leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[44px]"
       >
-        Aconteceu um imprevisto?
+        {ui.claims.title}
       </h2>
       <p class="max-w-[34ch] text-base sm:text-lg">
         <span
@@ -42,15 +46,15 @@ const circles = [
           style="--i: 2"
           class="block font-serif text-[1.9em] leading-none italic"
         >
-          Respira.
+          {ui.claims.breathe}
         </span>
         <span data-motion="rise" style="--i: 3" class="block">
-          Nosso plantão de sinistro te orienta em cada passo.
+          {ui.claims.text}
         </span>
       </p>
     </div>
     <div data-motion="stamp" style="--i: 4" class="relative">
-      <ClaimsCall client:visible />
+      <ClaimsCall client:visible {...islandProps(page, ['claims'], ['claimsLabel'])} />
     </div>
   </div>
 </section>

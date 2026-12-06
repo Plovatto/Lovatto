@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { en } from '@/i18n/en'
 import { cursorLabelFor, cursorModeFor } from '@/lib/cursor'
 
 const dragSelector = '[data-cursor="drag"]'
@@ -92,5 +93,13 @@ describe('cursorLabelFor', () => {
 
   it('says CLICAR for buttons', () => {
     expect(cursorLabelFor(targetWith({ [pressableSelector]: element() }))).toBe('CLICAR')
+  })
+
+  it('uses the labels it receives', () => {
+    expect(cursorLabelFor(targetWith({ [dragSelector]: element() }), en.cursor)).toBe('DRAG')
+    expect(
+      cursorLabelFor(targetWith({ a: element({ href: '/x' }, 'Get a quote') }), en.cursor),
+    ).toBe('QUOTE')
+    expect(cursorLabelFor(targetWith({ [pressableSelector]: element() }), en.cursor)).toBe('CLICK')
   })
 })

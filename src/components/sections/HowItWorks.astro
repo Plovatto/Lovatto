@@ -3,6 +3,10 @@ import { HowItWorksSteps } from '@/components/sections/HowItWorksSteps'
 import SectionHeading from '@/components/sections/SectionHeading.astro'
 import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
 import { clauseOf } from '@/data/navigation'
+import { copyFor, islandProps } from '@/i18n/copy'
+
+const page = copyFor(Astro.url)
+const { ui } = page
 ---
 
 <section
@@ -12,11 +16,11 @@ import { clauseOf } from '@/data/navigation'
 >
   <div class="page-container flex flex-col gap-12 lg:gap-10">
     <SectionHeading clause={clauseOf('como-funciona')} id="como-funciona-title">
-      Seu seguro em 3 passos simples.
-      <Fragment slot="intro">Veja a sua apólice ganhar forma, etapa por etapa.</Fragment>
+      {ui.howItWorks.title}
+      <Fragment slot="intro">{ui.howItWorks.intro}</Fragment>
     </SectionHeading>
     <div class={clauseBodyClasses}>
-      <HowItWorksSteps client:visible />
+      <HowItWorksSteps client:visible {...islandProps(page, ['policy'], ['steps'])} />
     </div>
   </div>
 </section>

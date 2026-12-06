@@ -3,6 +3,7 @@ import { AnimatePresence, m } from 'motion/react'
 import { quizFieldLabelClasses, quizStepTransition } from '@/components/insurance/quiz/quiz-styles'
 import { QuizStamp } from '@/components/insurance/quiz/QuizStamp'
 import { QuizTypedText } from '@/components/insurance/quiz/QuizTypedText'
+import { useUi } from '@/i18n/CopyProvider'
 
 interface QuizSheetFieldProps {
   label: string
@@ -11,6 +12,8 @@ interface QuizSheetFieldProps {
 }
 
 export function QuizSheetField({ label, value, current }: QuizSheetFieldProps) {
+  const ui = useUi()
+
   return (
     <m.div
       initial={{ opacity: 0, y: 8 }}
@@ -33,7 +36,7 @@ export function QuizSheetField({ label, value, current }: QuizSheetFieldProps) {
         {value ? (
           <QuizTypedText key={`text-${value}`} text={value} />
         ) : (
-          <span className="sr-only">Sem resposta</span>
+          <span className="sr-only">{ui.quiz.sheet.unanswered}</span>
         )}
         {current && !value ? (
           <span

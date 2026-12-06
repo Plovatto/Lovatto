@@ -29,6 +29,8 @@ import { PolicyCard, type PolicyGlare, policyToneFor } from '@/components/hero/P
 import { ProtectedStamp } from '@/components/hero/ProtectedStamp'
 import { useIntroState } from '@/components/hooks/useIntroState'
 import { insurances } from '@/data/insurances'
+import { CopyProvider, type IslandCopy, useCopyValue, useUi } from '@/i18n/CopyProvider'
+import { formatCopy } from '@/i18n/format'
 import { cssVariable } from '@/lib/css-variable'
 import {
   type CardMotion,
@@ -134,7 +136,21 @@ const deckKeys: Partial<Record<string, DeckDirection>> = {
   ArrowRight: 1,
 }
 
-export default function HeroDeck() {
+interface HeroDeckProps {
+  copy?: IslandCopy | undefined
+}
+
+export default function HeroDeck({ copy }: HeroDeckProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <HeroDeckBody />
+    </CopyProvider>
+  )
+}
+
+function HeroDeckBody() {
+  const ui = useUi()
+  const localizedInsurances = useCopyValue('insurances', insurances)
   const regionRef = useRef<HTMLDivElement>(null)
   const stageBox = useRef<Box | null>(null)
   const inView = useInView(regionRef, { amount: 0.3 })
@@ -319,7 +335,7 @@ export default function HeroDeck() {
     }
   }
 
-  const current = insurances[deck.active]
+  const current = localizedInsurances[deck.active]
   const firstImpact = intro === 'none' ? firstImpactSeconds : introImpactSeconds
   const impactDelay = deck.arrivals === 0 ? firstImpact : deck.direction === -1 ? 0.8 : 0.38
   const impacting = !prefersReduced && !introPending
@@ -330,15 +346,15 @@ export default function HeroDeck() {
         <div
           ref={regionRef}
           role="region"
-          aria-roledescription="carrossel"
-          aria-label="Seguros da Lovatto"
+          aria-roledescription={ui.deck.roleDescription}
+          aria-label={ui.deck.label}
           className="relative flex flex-col items-center gap-4"
           onFocus={handleFocus}
           onBlur={handleBlur}
         >
-          <div className="relative h-[410px] w-full min-[1400px]:h-[574px] sm:h-[560px] lg:h-[434px] xl:h-[560px]">
+          <div className="hero-deck-frame relative h-[410px] w-full min-[1400px]:h-[574px] sm:h-[560px] lg:h-[434px] xl:h-[560px]">
             <div
-              className="absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] min-[1400px]:scale-[0.82] sm:scale-[0.8] lg:scale-[0.62] xl:scale-[0.8]"
+              className="hero-deck-scene absolute top-0 left-1/2 h-[700px] w-[560px] origin-top -translate-x-1/2 scale-[0.586] perspective-[1400px] min-[1400px]:scale-[0.82] sm:scale-[0.8] lg:scale-[0.62] xl:scale-[0.8]"
               onPointerEnter={handlePointerEnter}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -364,7 +380,7 @@ export default function HeroDeck() {
                   ))}
                 </div>
                 <div className="absolute inset-0">
-                  {insurances.map((insurance, index) => {
+                  {localizedInsurances.map((insurance, index) => {
                     const depth = deckDepth(index, deck.active, total)
                     const isFront = depth === 0
                     const motion = prefersReduced
@@ -380,7 +396,11 @@ export default function HeroDeck() {
                         aria-roledescription={isFront ? 'slide' : undefined}
                         aria-label={
                           isFront
-                            ? `${index + 1} de ${total}: ${insurance.name}. Use as setas para trocar.`
+                            ? formatCopy(ui.deck.slide, {
+                                position: index + 1,
+                                total,
+                                name: insurance.name,
+                              })
                             : undefined
                         }
                         aria-hidden={isFront ? undefined : true}
@@ -433,7 +453,12 @@ export default function HeroDeck() {
           </div>
           <p className="sr-only" aria-live={rotating ? 'off' : 'polite'} aria-atomic="true">
             {current
-              ? `Seguro ${current.name}, ${deck.active + 1} de ${total}. ${current.description}`
+              ? formatCopy(ui.deck.live, {
+                  name: current.name,
+                  position: deck.active + 1,
+                  total,
+                  description: current.description,
+                })
               : undefined}
           </p>
         </div>

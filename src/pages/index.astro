@@ -1,27 +1,5 @@
 ---
-import Contact from '@/components/contact/Contact.astro'
-import Hero from '@/components/hero/Hero.astro'
-import InsuranceLines from '@/components/insurance/InsuranceLines.astro'
-import Marquee from '@/components/marquee/Marquee.astro'
-import Faq from '@/components/sections/Faq.astro'
-import HowItWorks from '@/components/sections/HowItWorks.astro'
-import WhyLovatto from '@/components/sections/WhyLovatto.astro'
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import Footer from '@/components/Footer.astro'
+import LandingPage from '@/components/LandingPage.astro'
 ---
 
-<BaseLayout
-  title="Lovatto Corretora de Seguros · Canela/RS"
-  description="Comparamos as principais seguradoras e montamos um estudo personalizado para você pagar o justo pelo seguro certo, com atendimento humano em Canela e na Serra Gaúcha."
->
-  <main id="main">
-    <Hero />
-    <Marquee />
-    <InsuranceLines />
-    <HowItWorks />
-    <WhyLovatto />
-    <Faq />
-    <Contact />
-  </main>
-  <Footer />
-</BaseLayout>
+<LandingPage />

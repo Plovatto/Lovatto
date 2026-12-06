@@ -2,6 +2,7 @@ import { ChoiceField } from '@/components/contact/ChoiceField'
 import { FloatingField } from '@/components/contact/FloatingField'
 import { SelectField } from '@/components/contact/SelectField'
 import type { QuoteExtraField } from '@/data/quote-fields'
+import { useUi } from '@/i18n/CopyProvider'
 
 const CEP_MAX_LENGTH = 9
 
@@ -9,10 +10,21 @@ interface ExtraControlProps {
   field: QuoteExtraField
   id: string
   value: string
+  error?: string | undefined
   onValueChange: (value: string) => void
+  onBlur: () => void
 }
 
-export function ExtraControl({ field, id, value, onValueChange }: ExtraControlProps) {
+export function ExtraControl({
+  field,
+  id,
+  value,
+  error,
+  onValueChange,
+  onBlur,
+}: ExtraControlProps) {
+  const ui = useUi()
+
   switch (field.kind) {
     case 'choice':
       return (
@@ -21,6 +33,7 @@ export function ExtraControl({ field, id, value, onValueChange }: ExtraControlPr
           legend={field.label}
           value={value}
           options={field.options}
+          optionLabels={field.optionLabels}
           onValueChange={onValueChange}
         />
       )
@@ -30,7 +43,10 @@ export function ExtraControl({ field, id, value, onValueChange }: ExtraControlPr
           id={id}
           label={field.label}
           value={value}
-          options={field.options.map((option) => ({ value: option, label: option }))}
+          options={field.options.map((option, index) => ({
+            value: option,
+            label: field.optionLabels?.[index] ?? option,
+          }))}
           onValueChange={onValueChange}
         />
       )
@@ -42,9 +58,11 @@ export function ExtraControl({ field, id, value, onValueChange }: ExtraControlPr
           inputMode="numeric"
           autoComplete="postal-code"
           maxLength={CEP_MAX_LENGTH}
-          hint="00000-000"
+          hint={ui.quote.cepHint}
           value={value}
+          error={error}
           onValueChange={onValueChange}
+          onBlur={onBlur}
         />
       )
     case 'number':
@@ -56,7 +74,9 @@ export function ExtraControl({ field, id, value, onValueChange }: ExtraControlPr
           maxLength={field.maxLength}
           hint={field.placeholder}
           value={value}
+          error={error}
           onValueChange={onValueChange}
+          onBlur={onBlur}
         />
       )
     case 'text':
@@ -67,7 +87,9 @@ export function ExtraControl({ field, id, value, onValueChange }: ExtraControlPr
           maxLength={field.maxLength}
           hint={field.placeholder}
           value={value}
+          error={error}
           onValueChange={onValueChange}
+          onBlur={onBlur}
         />
       )
   }

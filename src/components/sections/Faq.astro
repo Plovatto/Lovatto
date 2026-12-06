@@ -3,14 +3,24 @@ import Icon from '@/components/icons/Icon.astro'
 import SectionHeading from '@/components/sections/SectionHeading.astro'
 import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
 import { contact } from '@/data/contact'
-import { faqItems, faqMessage } from '@/data/faq'
 import { clauseOf } from '@/data/navigation'
+import { copyFor } from '@/i18n/copy'
+import { formatCopy } from '@/i18n/format'
 import { whatsappUrl } from '@/lib/whatsapp'
 
-const items = faqItems.map((item, index) => ({
+const page = copyFor(Astro.url)
+const { ui } = page
+
+const items = page.faq.map((item, index) => ({
   ...item,
-  number: `Q.${String(index + 1).padStart(2, '0')}`,
-  href: whatsappUrl(contact.whatsapp.phone, faqMessage(item.question)),
+  number: formatCopy(ui.faq.number, { number: String(index + 1).padStart(2, '0') }),
+  href: whatsappUrl(
+    contact.whatsapp.phone,
+    formatCopy(ui.faq.whatsappMessage, {
+      name: contact.brokerFirstName,
+      question: item.question,
+    }),
+  ),
 }))
 ---
 
@@ -21,10 +31,9 @@ const items = faqItems.map((item, index) => ({
 >
   <div class="page-container flex flex-col gap-12 lg:gap-16">
     <SectionHeading clause={clauseOf('duvidas')} id="duvidas-title">
-      Perguntas que a gente ouve todo dia.
+      {ui.faq.title}
       <Fragment slot="intro">
-        As dúvidas mais comuns, respondidas em poucas linhas. Não achou a sua? Pergunte direto para
-        a{contact.brokerFirstName}.
+        {formatCopy(ui.faq.intro, { name: contact.brokerFirstName })}
       </Fragment>
     </SectionHeading>
     <div class={clauseBodyClasses}>
@@ -53,9 +62,9 @@ const items = faqItems.map((item, index) => ({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="group/link mt-5 inline-flex items-center gap-2 font-mono text-xs tracking-[0.06em] text-brand uppercase"
+                  class="group/link mt-2 inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-[0.06em] text-brand uppercase"
                 >
-                  Perguntar no WhatsApp
+                  {ui.faq.ask}
                   <Icon
                     name="arrow"
                     class="size-4 transition-transform duration-300 ease-out-quart group-hover/link:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover/link:translate-x-0"

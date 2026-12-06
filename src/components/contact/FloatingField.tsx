@@ -1,4 +1,4 @@
-import type { ChangeEvent, HTMLInputTypeAttribute } from 'react'
+import { type ChangeEvent, type HTMLInputTypeAttribute, useLayoutEffect, useRef } from 'react'
 
 import { FieldError } from '@/components/contact/FieldError'
 import {
@@ -37,6 +37,18 @@ export function FloatingField({
   hint,
 }: FloatingFieldProps) {
   const errorId = `${id}-error`
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current
+
+    if (!textarea) {
+      return
+    }
+
+    textarea.style.height = 'auto'
+    textarea.style.height = `${textarea.scrollHeight + textarea.offsetHeight - textarea.clientHeight}px`
+  }, [value])
 
   const shared = {
     id,
@@ -56,8 +68,9 @@ export function FloatingField({
         {multiline ? (
           <textarea
             {...shared}
+            ref={textareaRef}
             rows={2}
-            className={`${shared.className} resize-y`}
+            className={`${shared.className} resize-none overflow-hidden break-words`}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
               onValueChange(event.target.value)
             }

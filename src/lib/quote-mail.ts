@@ -1,3 +1,4 @@
+import { type Locale, defaultLocale } from '@/i18n/locales'
 import { type QuoteValues, extraFieldsFor } from '@/lib/quote-form'
 import { type ExtraAnswerEntry, extraAnswerEntries, insuranceNameOf } from '@/lib/quote-message'
 
@@ -15,6 +16,7 @@ export interface QuotePayload {
   consent: boolean
   elapsed: number
   website: string
+  locale: Locale
 }
 
 export type SendFailure = 'no-endpoint' | 'timeout' | 'network' | 'rejected'
@@ -27,6 +29,7 @@ export function buildQuotePayload(
   values: QuoteValues,
   elapsed: number,
   honeypot = '',
+  locale: Locale = defaultLocale,
 ): QuotePayload {
   return {
     name: values.name.trim(),
@@ -38,6 +41,7 @@ export function buildQuotePayload(
     consent: values.consent,
     elapsed: Math.max(0, Math.round(elapsed)),
     website: honeypot,
+    locale,
   }
 }
 

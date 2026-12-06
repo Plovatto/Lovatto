@@ -28,6 +28,8 @@ export const departBottomRatio = 0.04
 
 const reconcileDelay = 160
 
+const retargetWindow = 700
+
 export interface DepartureBounds {
   top: number
   bottom: number
@@ -62,6 +64,27 @@ export function nextStage(current: Stage | undefined, resolved: Stage): Stage | 
 
 let initialized = false
 
+let viewportHeight = 0
+
+function measureViewport(): void {
+  viewportHeight = window.innerHeight
+}
+
+function departureArea(): Pick<DepartureBounds, 'areaTop' | 'areaBottom'> {
+  return {
+    areaTop: viewportHeight * departTopRatio,
+    areaBottom: viewportHeight * (1 - departBottomRatio),
+  }
+}
+
+function whenIdle(callback: () => void): void {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(callback)
+  } else {
+    setTimeout(callback)
+  }
+}
+
 function settleInstantly(root: HTMLElement): void {
   root.dataset.stageInstant = ''
   requestAnimationFrame(() => {
@@ -71,16 +94,31 @@ function settleInstantly(root: HTMLElement): void {
   })
 }
 
+function markRetarget(root: HTMLElement, flips: WeakMap<Element, number>): void {
+  const now = performance.now()
+  const previous = flips.get(root)
+
+  flips.set(root, now)
+
+  if (previous !== undefined && now - previous < retargetWindow) {
+    root.dataset.stageRetarget = ''
+  } else {
+    delete root.dataset.stageRetarget
+  }
+}
+
 export function initStage(): void {
   if (initialized) {
     return
   }
 
   initialized = true
+  measureViewport()
 
   const observed = new WeakSet<Element>()
   const inBand = new WeakMap<Element, boolean>()
   const mostlyVisible = new WeakMap<Element, boolean>()
+  const flips = new WeakMap<Element, number>()
 
   function update(root: Element, top: number) {
     if (!(root instanceof HTMLElement)) {
@@ -92,7 +130,7 @@ export function initStage(): void {
     const inView = (inBand.get(root) ?? false) || (mostlyVisible.get(root) ?? false)
     const stage = nextStage(
       isStage(current) ? current : undefined,
-      resolveStage(inView, top, window.innerHeight * stageBandRatio),
+      resolveStage(inView, top, viewportHeight * stageBandRatio),
     )
 
     observed.add(root)
@@ -103,6 +141,8 @@ export function initStage(): void {
 
     if (first) {
       settleInstantly(root)
+    } else {
+      markRetarget(root, flips)
     }
 
     root.dataset.stage = stage
@@ -138,10 +178,12 @@ export function initStage(): void {
   const reconcileDepartures = observeDepartures()
 
   function reconcile() {
-    const height = window.innerHeight
+    measureViewport()
 
-    for (const root of roots) {
-      const bounds = root.getBoundingClientRect()
+    const height = viewportHeight
+    const measured = roots.map((root) => ({ root, bounds: root.getBoundingClientRect() }))
+
+    for (const { root, bounds } of measured) {
       const visible = Math.max(0, Math.min(bounds.bottom, height) - Math.max(bounds.top, 0))
 
       inBand.set(
@@ -162,8 +204,13 @@ export function initStage(): void {
     settleTimer = window.setTimeout(reconcile, reconcileDelay)
   }
 
+  function handleResize() {
+    measureViewport()
+    scheduleReconcile()
+  }
+
   window.addEventListener('scroll', scheduleReconcile, { passive: true })
-  window.addEventListener('resize', scheduleReconcile, { passive: true })
+  window.addEventListener('resize', handleResize, { passive: true })
   window.addEventListener('load', scheduleReconcile)
 }
 
@@ -182,16 +229,15 @@ function departureAnchor(element: HTMLElement): Element {
 function departureFor(anchor: Element): Departure | undefined {
   const bounds = anchor.getBoundingClientRect()
 
-  return resolveDeparture({
-    top: bounds.top,
-    bottom: bounds.bottom,
-    areaTop: window.innerHeight * departTopRatio,
-    areaBottom: window.innerHeight * (1 - departBottomRatio),
-  })
+  return resolveDeparture({ top: bounds.top, bottom: bounds.bottom, ...departureArea() })
 }
 
 function applyDeparture(elements: readonly HTMLElement[], departure: Departure | undefined) {
   for (const element of elements) {
+    if (element.dataset.depart === departure) {
+      continue
+    }
+
     if (departure) {
       element.dataset.depart = departure
     } else {
@@ -207,8 +253,7 @@ function observeDepartures(): () => void {
         const departure = resolveDeparture({
           top: entry.boundingClientRect.top,
           bottom: entry.boundingClientRect.bottom,
-          areaTop: window.innerHeight * departTopRatio,
-          areaBottom: window.innerHeight * (1 - departBottomRatio),
+          ...departureArea(),
         })
 
         applyDeparture(departing.get(entry.target) ?? [], departure)
@@ -253,7 +298,7 @@ function observeDepartures(): () => void {
       if (mutation.type === 'attributes' && mutation.target instanceof Element) {
         const island = mutation.target
 
-        requestIdleCallback(() => observeWithin(island), { timeout: 600 })
+        whenIdle(() => observeWithin(island))
       }
 
       for (const node of mutation.addedNodes) {
@@ -270,12 +315,19 @@ function observeDepartures(): () => void {
   })
 
   return () => {
-    for (const [anchor, elements] of departing) {
-      if (anchor.isConnected) {
-        applyDeparture(elements, departureFor(anchor))
-      } else {
+    for (const anchor of departing.keys()) {
+      if (!anchor.isConnected) {
         departing.delete(anchor)
       }
+    }
+
+    const departures = [...departing].map(([anchor, elements]) => ({
+      elements,
+      departure: departureFor(anchor),
+    }))
+
+    for (const { elements, departure } of departures) {
+      applyDeparture(elements, departure)
     }
   }
 }

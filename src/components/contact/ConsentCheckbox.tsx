@@ -1,6 +1,7 @@
 import { FieldError } from '@/components/contact/FieldError'
-import { focusLineClasses, microLabelClasses } from '@/components/contact/field-styles'
+import { focusLineClasses } from '@/components/contact/field-styles'
 import { Icon } from '@/components/icons/Icon'
+import { useUi } from '@/i18n/CopyProvider'
 
 interface ConsentCheckboxProps {
   id: string
@@ -10,11 +11,12 @@ interface ConsentCheckboxProps {
 }
 
 export function ConsentCheckbox({ id, checked, onCheckedChange, error }: ConsentCheckboxProps) {
+  const ui = useUi()
   const errorId = `${id}-error`
   const signed = checked || Boolean(error)
 
   return (
-    <div className="pt-2">
+    <div>
       <label htmlFor={id} className="flex cursor-pointer items-start gap-3 pb-3">
         <input
           id={id}
@@ -35,15 +37,13 @@ export function ConsentCheckbox({ id, checked, onCheckedChange, error }: Consent
           />
         </span>
         <span className="text-[13px] leading-[1.5] text-graphite">
-          Concordo com a <strong className="font-semibold text-ink">Política de Privacidade</strong>{' '}
-          (LGPD).
+          {ui.quote.consentStart}{' '}
+          <strong className="font-semibold text-ink">{ui.quote.consentPolicy}</strong>{' '}
+          {ui.quote.consentEnd}
         </span>
       </label>
       <span aria-hidden="true" className="relative block h-px bg-ink/25">
         <span className={`${focusLineClasses} ${signed ? 'scale-x-100' : 'scale-x-0'}`} />
-      </span>
-      <span aria-hidden="true" className={`mt-2 block ${microLabelClasses}`}>
-        Aceite do proponente
       </span>
       <FieldError id={errorId} message={error} />
     </div>

@@ -6,35 +6,35 @@ import ReviewMural from '@/components/sections/reviews/ReviewMural.astro'
 import { clauseBodyClasses, sectionSpace } from '@/components/sections/section-styles'
 import { contact } from '@/data/contact'
 import { clauseOf } from '@/data/navigation'
+import { copyFor } from '@/i18n/copy'
 
+const page = copyFor(Astro.url)
+const { ui } = page
 const clause = clauseOf('por-que')
 ---
 
 <section id="por-que" aria-labelledby="por-que-title" class:list={['bg-cream', sectionSpace]}>
-  <div class="page-container flex flex-col gap-12 lg:gap-16">
+  <div class="page-container flex flex-col gap-10 sm:gap-12 lg:gap-16">
     <SectionHeading clause={clause} id="por-que-title">
-      Atendimento de perto, cuidado de verdade.
-      <Fragment slot="intro">
-        Quem conta como é ser atendido pela Lovatto são os clientes, nas avaliações que deixam no
-        Google.
-      </Fragment>
+      {ui.why.title}
+      <Fragment slot="intro">{ui.why.intro}</Fragment>
     </SectionHeading>
     <div
       class:list={[
         clauseBodyClasses,
-        'grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-16',
+        'grid items-center gap-3 sm:gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-16',
       ]}
     >
-      <div class="flex flex-col gap-8 lg:gap-10">
-        <figure class="flex flex-col gap-5">
+      <div class="flex flex-col gap-10 sm:gap-8 lg:gap-10">
+        <figure class="flex flex-col gap-3 border-brand max-sm:border-l-2 max-sm:pl-4 sm:gap-5">
           <blockquote
             data-motion="clause"
             style="--i: 6"
-            class="max-w-[17ch] font-serif text-[clamp(2.25rem,3.8vw,3.25rem)] leading-none tracking-[-0.015em] text-balance text-ink italic"
+            class="max-w-[17ch] font-serif text-[clamp(1.625rem,7.4vw,2rem)] leading-[1.06] sm:text-[clamp(2.25rem,3.8vw,3.25rem)] sm:leading-none tracking-[-0.015em] text-balance text-ink italic"
           >
             <p>
-              O corretor que entende o que vende,
-              <span class="text-accent">protege o que importa.</span>
+              {ui.why.quoteStart}{' '}
+              <span class="text-accent max-sm:block">{ui.why.quoteEmphasis}</span>
             </p>
           </blockquote>
           <figcaption
@@ -42,7 +42,7 @@ const clause = clauseOf('por-que')
             style="--i: 7"
             class="flex items-center gap-3 font-mono text-xs tracking-[0.06em] text-graphite uppercase"
           >
-            <span aria-hidden="true" class="h-px w-8 bg-brand"></span>
+            <span aria-hidden="true" class="h-px w-8 bg-brand max-sm:hidden"></span>
             {contact.companyName}
           </figcaption>
         </figure>

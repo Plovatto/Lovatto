@@ -53,6 +53,7 @@ A página é uma rolagem única em português, desenhada no Figma em torno de um
 - Seção de contato com o mapa, os canais de contato e um formulário de cotação que abre o WhatsApp com a mensagem pronta
 - Rodapé com links, redes sociais e informações legais
 - Rolagem suave e animações que respeitam a preferência de movimento reduzido do sistema
+- Versão em inglês em [`/en`](https://lovatto.plovatto.dev/en/), escolhida só pela URL (sem detecção de idioma, redirecionamento nem seletor), ligada à página em português por `hreflang`; os e-mails de cotação e as mensagens de WhatsApp para a corretora continuam em português e informam o idioma do site
 
 ## Tecnologias
 
@@ -125,11 +126,13 @@ src/
 │   ├── motion/             # Configuração compartilhada do Motion e curvas
 │   └── sections/           # Como funciona e Por que a Lovatto
 ├── data/                   # Conteúdo: seguros, passos, contato e navegação
+├── i18n/                   # Dicionários (o pt é a fonte), traduções em inglês e utilitários de idioma
 ├── layouts/
 │   └── BaseLayout.astro    # Estrutura do documento HTML e metadados
 ├── lib/                    # Funções utilitárias e seus testes
 ├── pages/
-│   └── index.astro         # A landing page
+│   ├── index.astro         # A landing page em português
+│   └── en/index.astro      # A mesma página em inglês
 └── styles/                 # Configuração do Tailwind CSS, tokens da marca, fontes e estilos das seções
 ```
 

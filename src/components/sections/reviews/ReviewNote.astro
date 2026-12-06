@@ -1,6 +1,7 @@
 ---
 import ReviewStars from '@/components/sections/reviews/ReviewStars.astro'
 import type { Review } from '@/data/reviews'
+import { copyFor } from '@/i18n/copy'
 import { cssVariable } from '@/lib/css-variable'
 
 interface Props {
@@ -11,6 +12,10 @@ interface Props {
 }
 
 const { review, tilt = '0deg', blush = false, class: className } = Astro.props
+
+const page = copyFor(Astro.url)
+const { ui } = page
+const source = [ui.reviews.source, page.reviewNote].filter(Boolean).join(' · ')
 ---
 
 <figure
@@ -30,8 +35,6 @@ const { review, tilt = '0deg', blush = false, class: className } = Astro.props
     <span class="font-mono text-[11px] font-semibold tracking-[0.08em] text-ink uppercase">
       {review.author}
     </span>
-    <span class="font-mono text-[10px] tracking-[0.08em] text-graphite uppercase">
-      Avaliação no Google
-    </span>
+    <span class="font-mono text-[10px] tracking-[0.08em] text-graphite uppercase">{source}</span>
   </figcaption>
 </figure>

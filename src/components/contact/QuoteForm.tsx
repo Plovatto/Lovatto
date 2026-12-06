@@ -23,7 +23,7 @@ import { FloatingField } from '@/components/contact/FloatingField'
 import { InsuranceSelect } from '@/components/contact/InsuranceSelect'
 import { ProposalSheet } from '@/components/contact/ProposalSheet'
 import { BackButton, ContinueButton, SheetCounter } from '@/components/contact/QuoteActions'
-import { QuoteExtras } from '@/components/contact/QuoteExtras'
+import { QuoteExtras, extraControlId } from '@/components/contact/QuoteExtras'
 import { QuoteProcess } from '@/components/contact/QuoteProcess'
 import { QuoteStepTabs } from '@/components/contact/QuoteStepTabs'
 import { QuoteSummary } from '@/components/contact/QuoteSummary'
@@ -40,6 +40,8 @@ import { easeOutExpo } from '@/components/motion/easing'
 import { loadMaxFeatures } from '@/components/motion/loadFeatures'
 import { contact } from '@/data/contact'
 import type { QuoteExtraField } from '@/data/quote-fields'
+import { CopyProvider, type IslandCopy, useCopyValue, useLocale, useUi } from '@/i18n/CopyProvider'
+import { formatCopy } from '@/i18n/format'
 import {
   type InsuranceSelection,
   insuranceSelectEvent,
@@ -53,6 +55,8 @@ import {
   type QuoteField,
   type QuoteValues,
   emptyQuoteValues,
+  extraErrors,
+  extraFieldError,
   firstInvalidField,
   insuranceStep,
   isStepDone,
@@ -84,19 +88,6 @@ interface FocusRequest {
   fieldId: string | undefined
 }
 
-const sentCopy: Record<SentVia, { stamp: string; title: string; text: string }> = {
-  email: {
-    stamp: 'Enviado',
-    title: 'Pedido enviado!',
-    text: `${contact.brokerFirstName} responde em breve.`,
-  },
-  whatsapp: {
-    stamp: 'Pronto',
-    title: 'Pedido pronto!',
-    text: 'Abrimos o WhatsApp para você enviar.',
-  },
-}
-
 const STEP_SLIDE_PX = 28
 const STEP_SECONDS = 0.32
 const focusableSelector = 'input, textarea, [role="combobox"]'
@@ -112,17 +103,47 @@ function focusIn(panelId: string, fieldId: string | undefined) {
     ? document.getElementById(fieldId)
     : document.getElementById(panelId)?.querySelector<HTMLElement>(focusableSelector)
 
-  target?.focus()
+  if (!target) {
+    return
+  }
+
+  target.focus({ preventScroll: true })
+
+  const { top, bottom } = target.getBoundingClientRect()
+
+  if (top < 0 || bottom > window.innerHeight) {
+    target.scrollIntoView({
+      block: 'nearest',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
+  }
 }
 
-export function QuoteForm() {
+interface QuoteFormProps {
+  copy?: IslandCopy | undefined
+}
+
+export function QuoteForm({ copy }: QuoteFormProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <QuoteFormBody />
+    </CopyProvider>
+  )
+}
+
+function QuoteFormBody() {
+  const ui = useUi()
+  const locale = useLocale()
+  const messages = ui.quote.errors
   const uid = useId()
+  const whatsappMessage = useCopyValue('whatsappMessage', contact.whatsapp.defaultMessage)
   const reducedMotion = useReducedMotion()
   const startedAt = useRef(0)
   const honeypot = useRef<HTMLInputElement>(null)
   const pendingFocus = useRef<FocusRequest | null>(null)
   const [values, setValues] = useState<QuoteValues>(emptyQuoteValues)
   const [errors, setErrors] = useState<QuoteErrors>({})
+  const [extraMessages, setExtraMessages] = useState<Readonly<Record<string, string>>>({})
   const [phase, setPhase] = useState<Phase>('idle')
   const [sentVia, setSentVia] = useState<SentVia>('email')
   const [sendFailed, setSendFailed] = useState(false)
@@ -131,7 +152,7 @@ export function QuoteForm() {
   const [stepHeight, setStepHeight] = useState<number>()
   const [resizing, setResizing] = useState(false)
 
-  const fieldId = (field: QuoteField | 'message') => `${uid}-${field}`
+  const fieldId = (field: QuoteField) => `${uid}-${field}`
   const panelId = (index: number) => `${uid}-step-${index}`
   const currentPanelId = panelId(step.index)
 
@@ -151,6 +172,7 @@ export function QuoteForm() {
 
     setValues(next)
     setErrors((current) => omitError(current, 'insurance'))
+    setExtraMessages({})
 
     if (extras !== undefined || message !== undefined) {
       setPassed((current) => withPassedSteps(current, insuranceStep, insuranceStep + 1))
@@ -187,14 +209,16 @@ export function QuoteForm() {
     startedAt.current = performance.now()
   }, [])
 
-  useEffect(() => {
+  const flushFocus = useCallback(() => {
     const request = pendingFocus.current
 
-    if (request) {
+    if (request && document.getElementById(currentPanelId)) {
       pendingFocus.current = null
       focusIn(currentPanelId, request.fieldId)
     }
   }, [currentPanelId])
+
+  useEffect(flushFocus, [flushFocus])
 
   const measureStep = useCallback((element: HTMLDivElement | null) => {
     if (!element) {
@@ -213,7 +237,7 @@ export function QuoteForm() {
 
     if (key in errors) {
       const field = key as QuoteField
-      const message = validateQuote(next)[field]
+      const message = validateQuote(next, messages)[field]
 
       setErrors((current) =>
         message ? { ...current, [field]: message } : omitError(current, field),
@@ -224,13 +248,44 @@ export function QuoteForm() {
   const update = <Key extends keyof QuoteValues>(key: Key, value: QuoteValues[Key]) =>
     commit({ ...values, [key]: value }, key)
 
-  const changeInsurance = (slug: string) => commit(withInsurance(values, slug), 'insurance')
+  const changeInsurance = (slug: string) => {
+    commit(withInsurance(values, slug), 'insurance')
+    setExtraMessages({})
+  }
 
-  const changeExtra = (field: QuoteExtraField, value: string) =>
-    setValues((current) => withExtraAnswer(current, field, value))
+  const showExtraMessage = (field: QuoteExtraField, next: QuoteValues) =>
+    setExtraMessages((current) =>
+      withEntry(current, field.id, extraFieldError(field, next.extras[field.id] ?? '', messages)),
+    )
+
+  const changeExtra = (field: QuoteExtraField, value: string) => {
+    const next = withExtraAnswer(values, field, value)
+
+    commit(next, 'extras')
+
+    if (field.id in extraMessages) {
+      showExtraMessage(field, next)
+    }
+  }
+
+  const invalidFieldId = (field: QuoteField): string | undefined => {
+    if (field !== 'extras') {
+      return fieldId(field)
+    }
+
+    const [first] = Object.keys(extraErrors(values, messages))
+
+    return first === undefined ? undefined : extraControlId(uid, first)
+  }
+
+  const revealErrors = (found: QuoteErrors) => {
+    if (found.extras !== undefined) {
+      setExtraMessages(extraErrors(values, messages))
+    }
+  }
 
   const validateField = (field: QuoteField) => {
-    const message = validateQuote(values)[field]
+    const message = validateQuote(values, messages)[field]
 
     setErrors((current) => (message ? { ...current, [field]: message } : omitError(current, field)))
   }
@@ -254,11 +309,12 @@ export function QuoteForm() {
     const reached = reachableStep(values, target)
 
     if (reached < target) {
-      const found = stepErrors(values, reached)
+      const found = stepErrors(values, reached, messages)
       const invalid = firstInvalidField(found)
 
       setErrors((current) => ({ ...current, ...found }))
-      goTo(reached, invalid ? fieldId(invalid) : undefined)
+      revealErrors(found)
+      goTo(reached, invalid ? invalidFieldId(invalid) : undefined)
       return
     }
 
@@ -268,7 +324,7 @@ export function QuoteForm() {
 
   const deliver = async () => {
     const elapsed = performance.now() - startedAt.current
-    const payload = buildQuotePayload(values, elapsed, honeypot.current?.value)
+    const payload = buildQuotePayload(values, elapsed, honeypot.current?.value, locale)
     const result = await sendQuote(quoteEndpoint, payload)
 
     if (result.ok) {
@@ -293,13 +349,14 @@ export function QuoteForm() {
       return
     }
 
-    const found = validateQuote(values)
+    const found = validateQuote(values, messages)
     const invalid = firstInvalidField(found)
 
     setErrors(found)
+    revealErrors(found)
 
     if (invalid) {
-      goTo(stepOfField(invalid), fieldId(invalid))
+      goTo(stepOfField(invalid), invalidFieldId(invalid))
       return
     }
 
@@ -309,7 +366,7 @@ export function QuoteForm() {
   }
 
   const sendViaWhatsapp = () => {
-    window.open(quoteWhatsappUrl(values), '_blank', 'noopener,noreferrer')
+    window.open(quoteWhatsappUrl(values, locale), '_blank', 'noopener,noreferrer')
     setSendFailed(false)
     setSentVia('whatsapp')
     setPhase('sent')
@@ -318,14 +375,17 @@ export function QuoteForm() {
   const reset = () => {
     setValues(emptyQuoteValues)
     setErrors({})
+    setExtraMessages({})
     setPassed(new Set())
     setStep({ index: 0, direction: -1 })
     setSendFailed(false)
     setPhase('idle')
+    pendingFocus.current = { fieldId: fieldId('name') }
     startedAt.current = performance.now()
   }
 
   const sending = phase === 'sending'
+  const sentView = ui.quote.sent[sentVia]
 
   const stepBody = (index: number): ReactNode => {
     switch (quoteSteps[index]?.id) {
@@ -334,19 +394,19 @@ export function QuoteForm() {
           <>
             <FloatingField
               id={fieldId('name')}
-              label="Nome"
-              hint="Como podemos te chamar?"
+              label={ui.quote.name}
+              hint={ui.quote.nameHint}
               value={values.name}
               autoComplete="name"
               error={errors.name}
               onValueChange={(value) => update('name', value)}
               onBlur={() => validateField('name')}
             />
-            <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-3">
+            <div className="grid gap-y-6 sm:grid-cols-2 sm:gap-x-6">
               <FloatingField
                 id={fieldId('phone')}
-                label="WhatsApp"
-                hint="(54) 9 0000-0000"
+                label={ui.quote.phone}
+                hint={ui.quote.phoneHint}
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
@@ -359,7 +419,7 @@ export function QuoteForm() {
               <div className="relative z-10">
                 <InsuranceSelect
                   id={fieldId('insurance')}
-                  label="Tipo de seguro"
+                  label={ui.quote.insurance}
                   value={values.insurance}
                   error={errors.insurance}
                   onValueChange={changeInsurance}
@@ -378,15 +438,19 @@ export function QuoteForm() {
             <QuoteExtras
               insurance={values.insurance}
               answers={values.extras}
+              errors={extraMessages}
               idPrefix={uid}
               onAnswerChange={changeExtra}
+              onAnswerBlur={(field) => showExtraMessage(field, values)}
             />
             <FloatingField
               id={fieldId('message')}
-              label="Mensagem (opcional)"
+              label={ui.quote.message}
               multiline
               value={values.message}
+              error={errors.message}
               onValueChange={(value) => update('message', value)}
+              onBlur={() => validateField('message')}
             />
           </>
         )
@@ -394,9 +458,9 @@ export function QuoteForm() {
         return (
           <>
             <QuoteSummary values={values} onEdit={navigate} />
-            <p className="text-[13px] leading-[1.5] text-graphite">
-              Tudo opcional. Não pedimos CPF nem dados de saúde por aqui; o valor final depende da
-              análise da seguradora.
+            <p className="flex items-start gap-2.5 text-[12.5px] leading-[1.5] text-graphite">
+              <Icon name="shield" className="mt-0.5 size-4 shrink-0 text-accent" />
+              {ui.quote.privacyNote}
             </p>
             <ConsentCheckbox
               id={fieldId('consent')}
@@ -419,12 +483,12 @@ export function QuoteForm() {
             role="alert"
             className="rounded-lg bg-blush px-4 py-3 text-[13px] leading-[1.5] font-medium text-accent"
           >
-            Não conseguimos enviar agora. Seus dados continuam aqui; envie pelo WhatsApp.
+            {ui.quote.failed}
           </p>
           <div className={actionRowClasses}>
             {quoteEndpoint ? (
               <button type="submit" className={quietActionClasses}>
-                Tentar de novo
+                {ui.quote.retry}
               </button>
             ) : undefined}
             <button
@@ -432,7 +496,7 @@ export function QuoteForm() {
               onClick={sendViaWhatsapp}
               className={`${primaryActionClasses} ${primaryPlacementClasses}`}
             >
-              Enviar pelo WhatsApp
+              {ui.quote.sendWhatsapp}
               <Icon name="arrow" className={buttonArrowClasses} />
             </button>
           </div>
@@ -452,14 +516,14 @@ export function QuoteForm() {
         </div>
         {last ? (
           <p className="flex flex-wrap items-center justify-end gap-x-1.5 text-[13px] text-graphite">
-            Prefere conversar?
+            {ui.quote.preferChat}
             <a
-              href={whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage)}
+              href={whatsappUrl(contact.whatsapp.phone, whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-bold text-accent underline-offset-2 hover:underline"
             >
-              Chame no WhatsApp
+              {ui.quote.chat}
             </a>
           </p>
         ) : undefined}
@@ -472,7 +536,7 @@ export function QuoteForm() {
   return (
     <LazyMotion features={loadMaxFeatures} strict>
       <MotionConfig reducedMotion="user">
-        <ProposalSheet stamp={phase === 'sent' ? sentCopy[sentVia].stamp : undefined}>
+        <ProposalSheet stamp={phase === 'sent' ? sentView.stamp : undefined}>
           <AnimatePresence mode="wait" initial={false}>
             {phase === 'sent' ? (
               <m.div
@@ -485,42 +549,42 @@ export function QuoteForm() {
                 className="flex flex-col items-center justify-center gap-4 py-8 text-center lg:flex-1"
               >
                 <h4 className="text-[28px] leading-[1.1] font-extrabold tracking-[-0.03em] text-ink">
-                  {sentCopy[sentVia].title}
+                  {sentView.title}
                 </h4>
                 <p className="max-w-[30ch] text-[15px] leading-[1.5] text-graphite">
-                  {sentCopy[sentVia].text}
+                  {formatCopy(sentView.text, { name: contact.brokerFirstName })}
                 </p>
                 <span aria-hidden="true" className="my-1 h-px w-16 bg-ink/20" />
                 {sentVia === 'email' ? (
                   <>
                     <a
-                      href={quoteWhatsappUrl(values)}
+                      href={quoteWhatsappUrl(values, locale)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={buttonClasses('outline')}
                     >
-                      Continuar no WhatsApp
+                      {ui.quote.continueWhatsapp}
                     </a>
                     <button
                       type="button"
                       onClick={reset}
                       className="cursor-pointer text-sm font-bold text-accent underline-offset-2 hover:underline"
                     >
-                      Fazer outro pedido
+                      {ui.quote.another}
                     </button>
                   </>
                 ) : (
                   <>
                     <a
-                      href={quoteWhatsappUrl(values)}
+                      href={quoteWhatsappUrl(values, locale)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm font-bold text-accent underline-offset-2 hover:underline"
                     >
-                      A conversa não abriu? Toque aqui
+                      {ui.quote.notOpened}
                     </a>
                     <button type="button" onClick={reset} className={buttonClasses('outline')}>
-                      Preencher de novo
+                      {ui.quote.refill}
                     </button>
                   </>
                 )}
@@ -528,18 +592,19 @@ export function QuoteForm() {
             ) : (
               <m.form
                 key="form"
+                ref={flushFocus}
                 noValidate
                 onSubmit={handleSubmit}
-                aria-label="Pedido de cotação grátis"
+                aria-label={ui.quote.title}
                 aria-busy={sending}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3, ease: 'easeOut' }}
-                className="flex flex-col gap-5 lg:min-h-0 lg:flex-1"
+                className="flex flex-col gap-6 lg:min-h-0 lg:flex-1"
               >
                 <p role="status" aria-live="polite" className="sr-only">
-                  {sending ? 'Enviando seu pedido…' : ''}
+                  {sending ? ui.quote.sendingStatus : ''}
                 </p>
                 <div aria-hidden="true" className="sr-only">
                   <input
@@ -569,7 +634,11 @@ export function QuoteForm() {
                       key={step.index}
                       id={currentPanelId}
                       role="group"
-                      aria-label={`Etapa ${step.index + 1} de ${quoteSteps.length}: ${currentStep?.label ?? ''}`}
+                      aria-label={formatCopy(ui.quote.stepGroup, {
+                        position: step.index + 1,
+                        total: quoteSteps.length,
+                        label: currentStep ? ui.quote.steps[currentStep.id] : '',
+                      })}
                       custom={step.direction}
                       variants={stepVariants}
                       initial="enter"
@@ -581,7 +650,7 @@ export function QuoteForm() {
                       <div ref={measureStep} className="flex flex-col gap-5 lg:h-full">
                         <ScrollFade
                           className="lg:min-h-0 lg:flex-1"
-                          contentClassName="flex flex-col gap-4 lg:min-h-full"
+                          contentClassName="flex flex-col gap-6 lg:min-h-full"
                         >
                           {stepBody(step.index)}
                         </ScrollFade>
@@ -601,10 +670,22 @@ export function QuoteForm() {
   )
 }
 
-function omitError(errors: QuoteErrors, field: QuoteField): QuoteErrors {
-  const rest = { ...errors }
+function withEntry(
+  record: Readonly<Record<string, string>>,
+  key: string,
+  message: string | undefined,
+): Readonly<Record<string, string>> {
+  return message === undefined ? omitKey(record, key) : { ...record, [key]: message }
+}
 
-  delete rest[field]
+function omitKey<Entries extends object>(entries: Entries, key: keyof Entries): Entries {
+  const rest = { ...entries }
+
+  delete rest[key]
 
   return rest
+}
+
+function omitError(errors: QuoteErrors, field: QuoteField): QuoteErrors {
+  return omitKey(errors, field)
 }

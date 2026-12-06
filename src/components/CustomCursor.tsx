@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { easeOutExpo } from '@/components/motion/easing'
 import { loadMaxFeatures } from '@/components/motion/loadFeatures'
-import { type CursorMode, cursorLabelFor, cursorModeFor } from '@/lib/cursor'
+import { CopyProvider, type IslandCopy, useUi } from '@/i18n/CopyProvider'
+import { type CursorLabels, type CursorMode, cursorLabelFor, cursorModeFor } from '@/lib/cursor'
 
 const activeClass = 'has-custom-cursor'
 const finePointerQuery = '(hover: hover) and (pointer: fine)'
@@ -24,11 +25,14 @@ interface Imprint {
   y: number
 }
 
-function readState(target: EventTarget | null): CursorState {
+function readState(target: EventTarget | null, labels: CursorLabels): CursorState {
   const element = target instanceof Element ? target : null
   const mode = cursorModeFor(element)
 
-  return { mode, label: mode === 'link' || mode === 'drag' ? cursorLabelFor(element) : null }
+  return {
+    mode,
+    label: mode === 'link' || mode === 'drag' ? cursorLabelFor(element, labels) : null,
+  }
 }
 
 function sameState(a: CursorState, b: CursorState) {
@@ -60,6 +64,7 @@ function useCursorEnabled() {
 }
 
 function Cursor() {
+  const labels = useUi().cursor
   const [state, setState] = useState<CursorState>({ mode: 'default', label: null })
   const [pressed, setPressed] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -95,14 +100,14 @@ function Cursor() {
 
       if (!placed) {
         placed = true
-        applyState(readState(event.target))
+        applyState(readState(event.target, labels))
         setVisible(true)
       }
     }
 
     function handleOver(event: PointerEvent) {
       if (event.pointerType !== 'touch') {
-        applyState(readState(event.target))
+        applyState(readState(event.target, labels))
       }
     }
 
@@ -157,7 +162,7 @@ function Cursor() {
       document.removeEventListener('pointercancel', handleCancel)
       root.removeEventListener('pointerleave', handleLeave)
     }
-  }, [x, y])
+  }, [x, y, labels])
 
   function removeImprint(id: number) {
     setImprints((current) => current.filter((imprint) => imprint.id !== id))
@@ -221,7 +226,19 @@ function Cursor() {
   )
 }
 
-export default function CustomCursor() {
+interface CustomCursorProps {
+  copy?: IslandCopy | undefined
+}
+
+export default function CustomCursor({ copy }: CustomCursorProps) {
+  return (
+    <CopyProvider copy={copy}>
+      <CustomCursorBody />
+    </CopyProvider>
+  )
+}
+
+function CustomCursorBody() {
   const enabled = useCursorEnabled()
 
   if (!enabled) {

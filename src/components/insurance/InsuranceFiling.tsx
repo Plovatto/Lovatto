@@ -1,20 +1,21 @@
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 
-import { InsuranceCarousel } from '@/components/insurance/InsuranceCarousel'
 import { InsuranceIndex } from '@/components/insurance/InsuranceIndex'
+import { CopyProvider, type IslandCopy } from '@/i18n/CopyProvider'
 import '@/styles/insurance-lines.css'
 
-export function InsuranceFiling() {
+interface InsuranceFilingProps {
+  copy?: IslandCopy | undefined
+}
+
+export function InsuranceFiling({ copy }: InsuranceFilingProps) {
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
-        <div className="hidden lg:block">
+    <CopyProvider copy={copy}>
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
           <InsuranceIndex />
-        </div>
-        <div className="lg:hidden">
-          <InsuranceCarousel />
-        </div>
-      </MotionConfig>
-    </LazyMotion>
+        </MotionConfig>
+      </LazyMotion>
+    </CopyProvider>
   )
 }

@@ -41,6 +41,7 @@
 :root {
   --stage-span: 0.42s;
   --stage-decay: 0.75;
+  --stage-filter-share: 0.6;
 }
 
 .word-mask {
@@ -201,15 +202,14 @@
 
   [data-motion] {
     transition-property: opacity, transform, filter, clip-path;
-    transition-duration: var(--enter-duration, 0.85s);
+    transition-duration:
+      var(--enter-duration, 0.85s), var(--enter-duration, 0.85s),
+      calc(var(--enter-duration, 0.85s) * var(--stage-filter-share)), var(--enter-duration, 0.85s);
     transition-timing-function: var(--enter-ease, var(--ease-out-expo));
   }
 
   [data-stage] [data-motion] {
     clip-path: var(--show-clip, none);
-    transition-property: opacity, transform, filter, clip-path;
-    transition-duration: var(--enter-duration, 0.85s);
-    transition-timing-function: var(--enter-ease, var(--ease-out-expo));
     transition-delay: calc(var(--stage-span) * (1 - pow(var(--stage-decay), var(--i, 0))));
   }
 
@@ -246,6 +246,10 @@
 
   [data-stage='out-above'] [data-motion='rule'] {
     transform-origin: right center;
+  }
+
+  [data-stage][data-stage-retarget] [data-motion] {
+    transition-delay: 0s;
   }
 
   [data-stage-instant] [data-motion] {

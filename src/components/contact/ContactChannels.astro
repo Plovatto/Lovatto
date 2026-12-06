@@ -1,42 +1,22 @@
 ---
+import {
+  type ContactChannel,
+  channelCardHeaderClasses,
+  contactLinkChannels,
+} from '@/components/contact/contact-channels'
 import Icon from '@/components/icons/Icon.astro'
-import type { IconName } from '@/components/icons/icons'
 import { contact } from '@/data/contact'
-import { whatsappUrl } from '@/lib/whatsapp'
+import { copyFor } from '@/i18n/copy'
 
-interface Channel {
-  icon: IconName
-  label: string
-  value: string
-  href?: string
-  external?: boolean
-}
+const page = copyFor(Astro.url)
+const { ui } = page
 
-const channels: Channel[] = [
-  {
-    icon: 'whatsapp',
-    label: 'WhatsApp',
-    value: contact.whatsapp.display,
-    href: whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage),
-    external: true,
-  },
-  {
-    icon: 'mail',
-    label: 'E-mail',
-    value: contact.email,
-    href: `mailto:${contact.email}`,
-  },
-  {
-    icon: 'mapPin',
-    label: 'Endereço',
-    value: `${contact.address.street} · ${contact.address.district} · ${contact.address.city}/${contact.address.state}`,
-    href: contact.address.directionsUrl,
-    external: true,
-  },
+const channels: ContactChannel[] = [
+  ...contactLinkChannels(ui.contact, page.whatsappMessage),
   {
     icon: 'clock',
-    label: 'Horário',
-    value: contact.hours.display,
+    label: ui.contact.hours,
+    value: page.hours,
   },
 ]
 
@@ -50,7 +30,7 @@ const linkRowClasses = 'hover:bg-blush focus-visible:bg-blush focus-visible:-out
   style="--i: 6"
   class="overflow-hidden rounded-2xl border border-stone bg-paper shadow-[0_24px_40px_-24px_rgba(23,20,26,0.18)]"
 >
-  <div class="flex items-center justify-between gap-4 border-b border-stone px-5 py-3 font-mono text-[11px] tracking-[0.14em] text-graphite uppercase">
+  <div class={channelCardHeaderClasses}>
     <span>{contact.companyName}</span>
     <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-brand"></span>
   </div>

@@ -35,7 +35,16 @@ describe('buildQuotePayload', () => {
       consent: true,
       elapsed: 4200,
       website: '',
+      locale: 'pt',
     })
+  })
+
+  it('tells the broker the site language while keeping Portuguese labels', () => {
+    const payload = buildQuotePayload(values, 4200, '', 'en')
+
+    expect(payload.locale).toBe('en')
+    expect(payload.insuranceName).toBe('Moto')
+    expect(payload.extras[0]).toEqual({ label: 'Marca e modelo', value: 'CG 160' })
   })
 
   it('rounds the elapsed time, never goes negative and forwards the honeypot', () => {

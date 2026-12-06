@@ -1,6 +1,8 @@
 ---
 import Logo from '@/components/Logo.astro'
 import { contact } from '@/data/contact'
+import { copyFor } from '@/i18n/copy'
+import { formatCopy } from '@/i18n/format'
 import { whatsappUrl } from '@/lib/whatsapp'
 
 interface FooterContact {
@@ -9,20 +11,22 @@ interface FooterContact {
   href: string
 }
 
+const page = copyFor(Astro.url)
+const { ui } = page
 const year = new Date().getFullYear()
 
 const contacts: FooterContact[] = [
   {
-    label: 'Endereço',
+    label: ui.contact.address,
     value: `${contact.address.street} · ${contact.address.district} · ${contact.address.city}/${contact.address.state}`,
     href: contact.address.directionsUrl,
   },
   {
-    label: 'WhatsApp',
+    label: ui.contact.whatsapp,
     value: contact.whatsapp.display,
-    href: whatsappUrl(contact.whatsapp.phone, contact.whatsapp.defaultMessage),
+    href: whatsappUrl(contact.whatsapp.phone, page.whatsappMessage),
   },
-  { label: 'Instagram', value: '@lovattocorretora', href: contact.social.instagram },
+  { label: ui.contact.instagram, value: '@lovattocorretora', href: contact.social.instagram },
 ].filter((item) => item.href)
 ---
 
@@ -63,11 +67,12 @@ const contacts: FooterContact[] = [
         © {year} {contact.companyName}
       </p>
       <div class="flex flex-col gap-1 lg:items-end lg:text-right">
+        <p>{formatCopy(ui.footer.registry, { cnpj: contact.cnpj, susep: contact.susep })}</p>
         <p>
-          CNPJ {contact.cnpj} · SUSEP nº {contact.susep}
-        </p>
-        <p>
-          Responsável técnica: {contact.technicalLead.name} · SUSEP {contact.technicalLead.susep}
+          {formatCopy(ui.footer.technicalLead, {
+            name: contact.technicalLead.name,
+            susep: contact.technicalLead.susep,
+          })}
         </p>
       </div>
     </div>
@@ -79,6 +84,12 @@ const contacts: FooterContact[] = [
     position: relative;
     display: inline-block;
     padding-block: 0.125rem;
+  }
+
+  .footer-link::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.25rem;
   }
 
   .footer-link::after {

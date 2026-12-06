@@ -8,11 +8,14 @@ export interface TextExtraField extends ExtraFieldBase {
   kind: 'text'
   placeholder?: string
   maxLength?: number
+  minLetters?: number
 }
 
 export interface NumberExtraField extends ExtraFieldBase {
   kind: 'number'
   maxLength: number
+  min?: number
+  max?: number
   placeholder?: string
 }
 
@@ -20,23 +23,29 @@ export interface CepExtraField extends ExtraFieldBase {
   kind: 'cep'
 }
 
-export interface SelectExtraField extends ExtraFieldBase {
-  kind: 'select'
+interface OptionsExtraField extends ExtraFieldBase {
   options: readonly string[]
+  optionLabels?: readonly string[]
 }
 
-export interface ChoiceExtraField extends ExtraFieldBase {
+export interface SelectExtraField extends OptionsExtraField {
+  kind: 'select'
+}
+
+export interface ChoiceExtraField extends OptionsExtraField {
   kind: 'choice'
-  options: readonly string[]
 }
 
 export type QuoteExtraField =
   TextExtraField | NumberExtraField | CepExtraField | SelectExtraField | ChoiceExtraField
 
+export type QuoteExtraFieldMap = Readonly<Record<string, readonly QuoteExtraField[]>>
+
 const vehicleModel: TextExtraField = {
   id: 'model',
   label: 'Marca e modelo',
   kind: 'text',
+  minLetters: 1,
   placeholder: 'Ex.: Onix 1.0',
 }
 
@@ -45,6 +54,8 @@ const vehicleYear: NumberExtraField = {
   label: 'Ano',
   kind: 'number',
   maxLength: 4,
+  min: 1950,
+  max: new Date().getFullYear() + 1,
   placeholder: 'Ex.: 2021',
 }
 
@@ -57,7 +68,7 @@ const businessActivity: TextExtraField = {
   placeholder: 'Ex.: loja de roupas',
 }
 
-export const quoteExtraFields: Readonly<Record<string, readonly QuoteExtraField[]>> = {
+export const quoteExtraFields: QuoteExtraFieldMap = {
   auto: [
     vehicleModel,
     vehicleYear,
@@ -139,8 +150,8 @@ export const quoteExtraFields: Readonly<Record<string, readonly QuoteExtraField[
       wide: true,
       options: ['Residencial', 'Comercial', 'Misto'],
     },
-    { id: 'units', label: 'Número de unidades', kind: 'number', maxLength: 4 },
-    { id: 'blocks', label: 'Número de blocos', kind: 'number', maxLength: 3 },
+    { id: 'units', label: 'Número de unidades', kind: 'number', maxLength: 4, min: 1 },
+    { id: 'blocks', label: 'Número de blocos', kind: 'number', maxLength: 3, min: 1 },
   ],
   empresarial: [
     businessActivity,

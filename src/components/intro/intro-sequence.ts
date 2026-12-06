@@ -59,14 +59,30 @@ function rotationWithin(element: Element, boundary: Element | null): number {
   return degrees
 }
 
-function boxKeyframe(box: Box, radius: number, degrees: number): Keyframe {
+function placeBox(element: HTMLElement, box: Box): void {
+  element.style.left = `${box.left}px`
+  element.style.top = `${box.top}px`
+  element.style.width = `${box.width}px`
+  element.style.height = `${box.height}px`
+}
+
+function fromBoxKeyframe(from: Box, box: Box, radius: number): Keyframe {
+  const scaleX = box.width > 0 ? from.width / box.width : 1
+  const scaleY = box.height > 0 ? from.height / box.height : 1
+  const shiftX = from.left + from.width / 2 - (box.left + box.width / 2)
+  const shiftY = from.top + from.height / 2 - (box.top + box.height / 2)
+  const corner = (scale: number) => (scale > 0 ? radius / scale : radius)
+
   return {
-    left: `${box.left}px`,
-    top: `${box.top}px`,
-    width: `${box.width}px`,
-    height: `${box.height}px`,
+    transform: `translate(${shiftX}px, ${shiftY}px) scale(${scaleX}, ${scaleY}) rotate(0deg)`,
+    borderRadius: `${corner(scaleX)}px / ${corner(scaleY)}px`,
+  }
+}
+
+function toBoxKeyframe(radius: number, degrees: number): Keyframe {
+  return {
+    transform: `translate(0px, 0px) scale(1, 1) rotate(${degrees}deg)`,
     borderRadius: `${radius}px`,
-    transform: `rotate(${degrees}deg)`,
   }
 }
 
@@ -89,13 +105,14 @@ function fly({ sheet, card, flat, word, mark, emblem, navLogo, face }: IntroPart
   const cardScale = face.offsetWidth > 0 ? cardBox.width / face.offsetWidth : 1
   const cardRadius = Number.parseFloat(getComputedStyle(face).borderTopLeftRadius) * cardScale
 
+  placeBox(card, cardBox)
   card.style.visibility = 'visible'
 
   return [
     word.animate({ transform: ['none', `${wordShift} scale(${wordScale})`] }, flightTiming),
     mark.animate({ opacity: [1, 0] }, { duration: markFadeMilliseconds, fill: 'both' }),
     card.animate(
-      [boxKeyframe(emblemBox, emblemRadius, 0), boxKeyframe(cardBox, cardRadius, degrees)],
+      [fromBoxKeyframe(emblemBox, cardBox, emblemRadius), toBoxKeyframe(cardRadius, degrees)],
       flightTiming,
     ),
     flat.animate(
@@ -152,6 +169,7 @@ export function playIntro(): void {
     }
 
     root.dataset.intro = 'reveal' satisfies IntroPhase
+    root.dataset.introFlight = ''
     flights.push(...fly(parts))
     Promise.allSettled(flights.map((flight) => flight.finished)).then(() => endIntro(introConfig))
   })

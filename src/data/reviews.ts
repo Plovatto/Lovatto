@@ -1,5 +1,3 @@
-import { roundedReviewCount } from '@/lib/reviews'
-
 export interface Review {
   id: string
   author: string
@@ -10,9 +8,7 @@ const reviewCount = 133
 
 export const googleProfile = {
   rating: 5,
-  ratingDisplay: '5,0',
   reviewCount,
-  countLabel: `+${roundedReviewCount(reviewCount)} avaliações`,
   url: 'https://www.google.com/maps/place/Lovatto+Corretora+de+Seguros/@-29.3601964,-50.806347,17z',
 }
 

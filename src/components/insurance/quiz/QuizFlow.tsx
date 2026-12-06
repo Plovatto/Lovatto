@@ -7,6 +7,8 @@ import { QuizQuestionStep } from '@/components/insurance/quiz/QuizQuestionStep'
 import { QuizResult } from '@/components/insurance/quiz/QuizResult'
 import { QuizSheet } from '@/components/insurance/quiz/QuizSheet'
 import { insurances } from '@/data/insurances'
+import { quizLines } from '@/data/quiz'
+import { useCopyValue, useUi } from '@/i18n/CopyProvider'
 import { filingNumber } from '@/lib/filing'
 import {
   type QuizAnswers,
@@ -26,22 +28,10 @@ import {
 const advanceMilliseconds = 650
 const lineStepId = 'line'
 
-const lineChoices = insurances.map(({ slug, name, icon }) => ({ id: slug, label: name, icon }))
-
 const stepVariants: Variants = {
   enter: (direction: number) => ({ opacity: 0, x: 40 * direction }),
   center: { opacity: 1, x: 0 },
   exit: (direction: number) => ({ opacity: 0, x: -32 * direction }),
-}
-
-function insuranceFor(slug: string | undefined) {
-  return insurances.find((item) => item.slug === slug)
-}
-
-function startFeedback(slug: string | undefined): string {
-  const start = insuranceFor(slug)
-
-  return start ? lineFeedback(start.name) : ''
 }
 
 interface QuizFlowProps {
@@ -49,22 +39,38 @@ interface QuizFlowProps {
 }
 
 export function QuizFlow({ initialSlug }: QuizFlowProps) {
+  const ui = useUi()
+  const localizedInsurances = useCopyValue('insurances', insurances)
+  const localizedLines = useCopyValue('quizLines', quizLines)
+
+  function insuranceFor(target: string | undefined) {
+    return localizedInsurances.find((item) => item.slug === target)
+  }
+
   const [slug, setSlug] = useState(() => insuranceFor(initialSlug)?.slug)
   const [answers, setAnswers] = useState<QuizAnswers>({})
-  const [step, setStep] = useState(() => quizStartStep(initialSlug))
+  const [step, setStep] = useState(() => quizStartStep(initialSlug, localizedLines))
   const [direction, setDirection] = useState(1)
   const [advancing, setAdvancing] = useState(false)
-  const [feedback, setFeedback] = useState(() => startFeedback(initialSlug))
+  const [feedback, setFeedback] = useState(() => {
+    const start = insuranceFor(initialSlug)
+
+    return start ? lineFeedback(start.name, ui.quiz) : ''
+  })
   const advanceTimer = useRef<number | undefined>(undefined)
 
   const insurance = insuranceFor(slug)
-  const line = slug === undefined ? undefined : quizLineFor(slug)
+  const line = slug === undefined ? undefined : quizLineFor(slug, localizedLines)
   const questions = useMemo(() => (line ? visibleQuestions(line, answers) : []), [line, answers])
   const answered = useMemo(() => (line ? answeredQuestions(line, answers) : []), [line, answers])
   const total = questions.length + 1
   const question = step > 0 ? questions[step - 1] : undefined
   const result = insurance && line && step > questions.length ? { insurance, line } : undefined
   const finished = result !== undefined
+  const lineChoices = useMemo(
+    () => localizedInsurances.map(({ slug: id, name, icon }) => ({ id, label: name, icon })),
+    [localizedInsurances],
+  )
 
   useEffect(() => () => window.clearTimeout(advanceTimer.current), [])
 
@@ -96,7 +102,7 @@ export function QuizFlow({ initialSlug }: QuizFlowProps) {
     }
 
     setSlug(chosen.slug)
-    setFeedback(lineFeedback(chosen.name))
+    setFeedback(lineFeedback(chosen.name, ui.quiz))
     scheduleAdvance(viaPointer)
   }
 
@@ -121,10 +127,10 @@ export function QuizFlow({ initialSlug }: QuizFlowProps) {
 
   function progressLabel(): string {
     if (finished) {
-      return 'Diagnóstico pronto'
+      return ui.quiz.ready
     }
 
-    return questionProgressLabel(step, line ? total : undefined)
+    return questionProgressLabel(step, line ? total : undefined, ui.quiz)
   }
 
   function renderStep() {
@@ -135,7 +141,7 @@ export function QuizFlow({ initialSlug }: QuizFlowProps) {
         <QuizResult
           diagnosis={diagnosis}
           extras={quizPrefill(result.line, answers)}
-          message={quizMessage(diagnosis, answered)}
+          message={quizMessage(diagnosis, answered, ui.quiz)}
           onRestart={restart}
         />
       )
@@ -161,8 +167,8 @@ export function QuizFlow({ initialSlug }: QuizFlowProps) {
     return (
       <QuizQuestionStep
         name={lineStepId}
-        title="O que você quer analisar?"
-        hint="Escolha um bem. As próximas perguntas são só sobre ele."
+        title={ui.quiz.pickTitle}
+        hint={ui.quiz.pickHint}
         choices={lineChoices}
         markerFor={filingNumber}
         selected={slug}
@@ -175,7 +181,7 @@ export function QuizFlow({ initialSlug }: QuizFlowProps) {
 
   return (
     <div
-      className={`grid gap-8 lg:gap-14 ${finished ? '' : 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'}`}
+      className={`grid grid-cols-1 gap-8 lg:gap-14 ${finished ? '' : 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'}`}
     >
       <div className="min-w-0">
         <QuizProgress
@@ -214,7 +220,9 @@ export function QuizFlow({ initialSlug }: QuizFlowProps) {
                 exit={{ opacity: 0, transition: { duration: 0.12 } }}
                 transition={quizStepTransition}
               >
-                <span className={`${quizLabelBaseClasses} mt-1 shrink-0 text-accent`}>Nota</span>
+                <span className={`${quizLabelBaseClasses} mt-1 shrink-0 text-accent`}>
+                  {ui.quiz.note}
+                </span>
                 <span>{feedback}</span>
               </m.span>
             ) : undefined}

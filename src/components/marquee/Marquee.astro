@@ -1,8 +1,10 @@
 ---
 import { MarqueeMotion } from '@/components/marquee/MarqueeMotion'
-import { insurances } from '@/data/insurances'
+import { copyFor } from '@/i18n/copy'
 import '@/styles/marquee.css'
 
+const page = copyFor(Astro.url)
+const { ui, insurances } = page
 const copies = 3
 
 const tapes = [
@@ -31,7 +33,7 @@ const tapes = [
 ] as const
 ---
 
-<section aria-label="Linhas de seguro" class="relative overflow-hidden bg-cream">
+<section aria-label={ui.marquee.label} class="relative overflow-hidden bg-cream">
   <MarqueeMotion client:visible className="relative h-[200px]">
     {tapes.map(({ placement, tape, word, star, duration, direction, decorative, wipe, order }) => (
       <div

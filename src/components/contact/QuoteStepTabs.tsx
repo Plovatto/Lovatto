@@ -1,10 +1,10 @@
 import { m } from 'motion/react'
 
+import { selectionSpring } from '@/components/contact/field-styles'
 import { Icon } from '@/components/icons/Icon'
 import { stampSpring } from '@/components/stamp-styles'
+import { useUi } from '@/i18n/CopyProvider'
 import { quoteSteps } from '@/lib/quote-form'
-
-const underlineSpring = { type: 'spring', stiffness: 420, damping: 36 } as const
 
 interface QuoteStepTabsProps {
   current: number
@@ -21,8 +21,10 @@ function badgeClasses(active: boolean, done: boolean): string {
 }
 
 export function QuoteStepTabs({ current, isDone, onSelect }: QuoteStepTabsProps) {
+  const ui = useUi()
+
   return (
-    <ol aria-label="Etapas da cotação" className="grid grid-cols-3 border-b border-stone">
+    <ol aria-label={ui.quote.stepsLabel} className="grid grid-cols-3 border-b border-stone">
       {quoteSteps.map((step, index) => {
         const active = index === current
         const done = !active && isDone(index)
@@ -33,11 +35,11 @@ export function QuoteStepTabs({ current, isDone, onSelect }: QuoteStepTabsProps)
               type="button"
               aria-current={active ? 'step' : undefined}
               onClick={() => onSelect(index)}
-              className={`group relative flex w-full cursor-pointer items-center gap-2.5 pt-1 pb-3.5 text-left text-[14px] leading-5 font-semibold transition-colors duration-200 ease-out-quart hover:text-ink ${active ? 'text-ink' : 'text-graphite'}`}
+              className={`group relative flex w-full cursor-pointer flex-col items-start gap-1.5 pt-0.5 pb-3 text-left text-[13px] leading-5 font-semibold transition-colors duration-200 ease-out-quart hover:text-ink sm:min-h-11 sm:flex-row sm:items-center sm:gap-2 ${active ? 'text-ink' : 'text-graphite'}`}
             >
               <span
                 aria-hidden="true"
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] tabular-nums transition-colors duration-200 ease-out-quart ${badgeClasses(active, done)}`}
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] tabular-nums transition-colors duration-200 ease-out-quart ${badgeClasses(active, done)}`}
               >
                 {done ? (
                   <m.span
@@ -52,13 +54,13 @@ export function QuoteStepTabs({ current, isDone, onSelect }: QuoteStepTabsProps)
                   String(index + 1).padStart(2, '0')
                 )}
               </span>
-              <span className="truncate">{step.label}</span>
-              {done ? <span className="sr-only">(concluída)</span> : undefined}
+              <span className="truncate">{ui.quote.steps[step.id]}</span>
+              {done ? <span className="sr-only">{ui.quote.stepDone}</span> : undefined}
               {active ? (
                 <m.span
                   aria-hidden="true"
                   layoutId="quote-step-underline"
-                  transition={underlineSpring}
+                  transition={selectionSpring}
                   className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand"
                 />
               ) : undefined}

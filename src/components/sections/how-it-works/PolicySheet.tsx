@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react'
 
 import { easeOutExpo } from '@/components/motion/easing'
 import { StepStamp } from '@/components/sections/how-it-works/StepStamp'
-import { type StepField, steps } from '@/data/steps'
+import { type StepField, steps as defaultSteps } from '@/data/steps'
+import { useCopyValue, useUi } from '@/i18n/CopyProvider'
+import { formatCopy } from '@/i18n/format'
 import { cssVariable } from '@/lib/css-variable'
 import { sliceProgress, stepTimeline, typedText } from '@/lib/steps-progress'
 
@@ -20,7 +22,7 @@ interface SheetFieldProps {
 function SheetField({ progress, stepIndex, fieldIndex, fieldCount, field }: SheetFieldProps) {
   const fill = useTransform(progress, (value) =>
     sliceProgress(
-      sliceProgress(value, stepIndex, steps.length, stepTimeline.span),
+      sliceProgress(value, stepIndex, defaultSteps.length, stepTimeline.span),
       fieldIndex,
       fieldCount,
       stepTimeline.fillEnd,
@@ -52,6 +54,8 @@ interface PolicySheetProps {
 }
 
 export function PolicySheet({ progress, stamped, className }: PolicySheetProps) {
+  const ui = useUi()
+  const steps = useCopyValue('steps', defaultSteps)
   const [scope, animate] = useAnimate<HTMLDivElement>()
   const previous = useRef(stamped)
 
@@ -78,8 +82,8 @@ export function PolicySheet({ progress, stamped, className }: PolicySheetProps) 
         className="relative flex flex-col rounded-2xl bg-cream p-8 shadow-[0_32px_60px_-24px_rgba(24,22,26,0.28)] ring-1 ring-ink/10 xl:p-10"
       >
         <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.2em] text-graphite uppercase">
-          <span>Proposta de seguro</span>
-          <span className="tabular-nums">Nº 0427</span>
+          <span>{ui.policy.proposal}</span>
+          <span className="tabular-nums">{formatCopy(ui.policy.number, { number: '0427' })}</span>
         </div>
         <span className="mt-5 h-px bg-ink/15" />
         {steps.map((step, stepIndex) => {
@@ -88,7 +92,7 @@ export function PolicySheet({ progress, stamped, className }: PolicySheetProps) 
           return (
             <div
               key={step.number}
-              className={`relative flex flex-col gap-3 py-5 ${last ? '' : 'border-b border-dashed border-stone'}`}
+              className={`relative flex flex-col gap-3 py-5 ${last ? 'pb-24' : 'border-b border-dashed border-stone'}`}
             >
               <span className="font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
                 Item {step.number}
@@ -108,7 +112,7 @@ export function PolicySheet({ progress, stamped, className }: PolicySheetProps) 
                 on={stamped > stepIndex}
                 size={last ? 'md' : 'sm'}
                 tilt={stampTilts[stepIndex] ?? 0}
-                className={`absolute right-0 z-10 ${last ? '-bottom-14' : 'top-4'}`}
+                className={`absolute right-0 z-10 ${last ? 'bottom-4' : 'top-4'}`}
               />
             </div>
           )

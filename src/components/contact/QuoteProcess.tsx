@@ -1,10 +1,14 @@
 import { microLabelClasses } from '@/components/contact/field-styles'
-import { steps } from '@/data/steps'
+import { steps as defaultSteps } from '@/data/steps'
+import { useCopyValue, useUi } from '@/i18n/CopyProvider'
 
 export function QuoteProcess() {
+  const ui = useUi()
+  const steps = useCopyValue('steps', defaultSteps)
+
   return (
     <div className="flex flex-col gap-3 border-t border-stone pt-4">
-      <p className={microLabelClasses}>Como funciona</p>
+      <p className={microLabelClasses}>{ui.quote.process}</p>
       <ol className="grid grid-cols-3 gap-3">
         {steps.map((step, index) => (
           <li key={step.number} className="flex min-w-0 flex-col gap-2">

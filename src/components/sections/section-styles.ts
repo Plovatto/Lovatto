@@ -6,6 +6,6 @@ export const sectionIntroClasses = 'max-w-[52ch] text-[17px] leading-[1.6] text-
 export const sectionSpace = 'py-14 lg:py-16'
 
 export const clauseGridClasses =
-  'grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[7.5rem_minmax(0,1fr)]'
+  'grid grid-cols-1 gap-x-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[7.5rem_minmax(0,1fr)]'
 
 export const clauseBodyClasses = 'sm:pl-[5.25rem] lg:pl-[8.25rem]'

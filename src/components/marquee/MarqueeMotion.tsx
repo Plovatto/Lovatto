@@ -17,9 +17,12 @@ interface MarqueeMotionProps {
 
 const velocitySpring = { stiffness: 90, damping: 28, mass: 0.6 }
 
+const rateStep = 0.02
+
 export function MarqueeMotion({ children, className }: MarqueeMotionProps) {
   const ref = useRef<HTMLDivElement>(null)
   const animations = useRef<Animation[]>([])
+  const appliedRate = useRef(1)
   const reducedMotion = useReducedMotion()
   const inView = useInView(ref, { margin: '200px 0px' })
   const { scrollY } = useScroll()
@@ -47,7 +50,13 @@ export function MarqueeMotion({ children, className }: MarqueeMotionProps) {
       return
     }
 
-    const rate = marqueePlaybackRate(latest)
+    const rate = Math.round(marqueePlaybackRate(latest) / rateStep) * rateStep
+
+    if (rate === appliedRate.current) {
+      return
+    }
+
+    appliedRate.current = rate
 
     for (const animation of animations.current) {
       animation.updatePlaybackRate(rate)

@@ -13,6 +13,8 @@ import {
 import { QuizResultSection } from '@/components/insurance/quiz/QuizResultSection'
 import { contact } from '@/data/contact'
 import { insurances } from '@/data/insurances'
+import { useCopyValue, useLang, useUi } from '@/i18n/CopyProvider'
+import { formatCopy } from '@/i18n/format'
 import { filingNumber } from '@/lib/filing'
 import { selectInsurance } from '@/lib/insurance-selection'
 import { type Diagnosis, answerLabel, coverageReason } from '@/lib/quiz'
@@ -48,16 +50,19 @@ interface QuizResultProps {
 }
 
 export function QuizResult({ diagnosis, extras, message, onRestart }: QuizResultProps) {
+  const ui = useUi()
+  const lang = useLang()
+  const localizedInsurances = useCopyValue('insurances', insurances)
   const heading = useRef<HTMLHeadingElement>(null)
   const reducedMotion = useReducedMotion()
   const { insurance, coverages, factors, checklist } = diagnosis
   const filingIndex = Math.max(
     0,
-    insurances.findIndex((item) => item.slug === insurance.slug),
+    localizedInsurances.findIndex((item) => item.slug === insurance.slug),
   )
 
   useEffect(() => {
-    heading.current?.focus()
+    heading.current?.focus({ preventScroll: true })
   }, [])
 
   function rowMotion(order: number) {
@@ -65,21 +70,20 @@ export function QuizResult({ diagnosis, extras, message, onRestart }: QuizResult
   }
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-14 lg:gap-y-10">
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-14">
       <div className="flex min-w-0 flex-col gap-10 lg:row-start-1">
         <div>
           <h3 ref={heading} tabIndex={-1} className={quizHeadingClasses}>
-            Seu diagnóstico de{' '}
+            {ui.quiz.result.headingStart}{' '}
             <em className="font-serif font-normal tracking-normal text-accent italic">
               {insurance.name}
             </em>
           </h3>
           <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-graphite">
-            Montado a partir das suas respostas. A {contact.brokerFirstName} revisa cada ponto com
-            você antes da cotação.
+            {formatCopy(ui.quiz.result.summary, { name: contact.brokerFirstName })}
           </p>
         </div>
-        <QuizResultSection title="Coberturas que fazem sentido para você">
+        <QuizResultSection title={ui.quiz.result.coverages}>
           {coverages.map((coverage, index) => (
             <m.li
               key={coverage.id}
@@ -94,14 +98,14 @@ export function QuizResult({ diagnosis, extras, message, onRestart }: QuizResult
                   {coverage.name}
                 </span>
                 <span className="text-[15px] leading-snug text-ink">
-                  {coverageReason(coverage)}
+                  {coverageReason(coverage, ui.quiz, lang)}
                 </span>
                 <span className="text-sm leading-snug text-graphite">{coverage.description}</span>
               </span>
             </m.li>
           ))}
         </QuizResultSection>
-        <QuizResultSection title="O que costuma pesar no preço">
+        <QuizResultSection title={ui.quiz.result.factors}>
           {factors.map(({ text, answer }, index) => (
             <m.li
               key={answer.question.id}
@@ -109,15 +113,17 @@ export function QuizResult({ diagnosis, extras, message, onRestart }: QuizResult
               className={`flex flex-col gap-1.5 ${rowClasses}`}
             >
               <span className="text-[15px] leading-snug text-ink">{text}</span>
-              <span className={quizLabelClasses}>Sua resposta · {answerLabel(answer)}</span>
+              <span className={quizLabelClasses}>
+                {formatCopy(ui.quiz.result.yourAnswer, { answer: answerLabel(answer) })}
+              </span>
             </m.li>
           ))}
         </QuizResultSection>
       </div>
-      <div className="flex min-w-0 flex-col gap-10 self-start lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="flex min-w-0 flex-col gap-10 self-start lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-start-2 lg:row-start-1">
         <div
           aria-hidden="true"
-          className="hidden h-[294px] w-[217px] perspective-[1400px] sm:block"
+          className="pointer-events-none hidden h-[294px] w-[217px] perspective-[1400px] sm:block"
         >
           <m.div {...cardDeal} className="origin-bottom">
             <div className="origin-top-left scale-[0.7]">
@@ -130,7 +136,22 @@ export function QuizResult({ diagnosis, extras, message, onRestart }: QuizResult
             </div>
           </m.div>
         </div>
-        <QuizResultSection title="Separe para a cotação">
+        <div className="flex flex-col items-start gap-3">
+          <a
+            href="#contato"
+            onClick={() => selectInsurance(insurance.slug, { message, extras })}
+            className={`${buttonClasses('primary', 'sm')} w-full text-center whitespace-normal`}
+          >
+            {ui.quiz.result.toQuote}
+            <Icon name="arrow" className={buttonArrowClasses} />
+          </a>
+          <button type="button" onClick={onRestart} className={quizTextButtonClasses}>
+            <Icon name="chevron" className="size-4 rotate-90" />
+            {ui.quiz.result.restart}
+          </button>
+          <p className="text-[13px] leading-normal text-graphite">{ui.quiz.result.disclaimer}</p>
+        </div>
+        <QuizResultSection title={ui.quiz.result.checklist}>
           {checklist.map((item, index) => (
             <m.li
               key={item}
@@ -145,25 +166,6 @@ export function QuizResult({ diagnosis, extras, message, onRestart }: QuizResult
             </m.li>
           ))}
         </QuizResultSection>
-      </div>
-      <div className="flex flex-col items-start gap-4 lg:col-start-1 lg:row-start-2">
-        <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-2">
-          <a
-            href="#contato"
-            onClick={() => selectInsurance(insurance.slug, { message, extras })}
-            className={`${buttonClasses('primary')} max-sm:w-full max-sm:text-center max-sm:whitespace-normal`}
-          >
-            Levar estas respostas para a cotação
-            <Icon name="arrow" className={buttonArrowClasses} />
-          </a>
-          <button type="button" onClick={onRestart} className={quizTextButtonClasses}>
-            <Icon name="chevron" className="size-4 rotate-90" />
-            Analisar outro bem
-          </button>
-        </div>
-        <p className="text-[13px] leading-normal text-graphite">
-          Diagnóstico orientativo: coberturas, condições e preço dependem da análise da seguradora.
-        </p>
       </div>
     </div>
   )
