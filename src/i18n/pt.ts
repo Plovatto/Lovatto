@@ -2,7 +2,7 @@ export const pt = {
   meta: {
     title: 'Lovatto Corretora de Seguros · Canela/RS',
     description:
-      'Comparamos as principais seguradoras e montamos um estudo personalizado para você pagar o justo pelo seguro certo, com atendimento humano em Canela e na Serra Gaúcha.',
+      'Seu seguro sob medida em Canela/RS. A Lovatto compara as principais seguradoras e encontra a cobertura certa pelo preço justo, com atendimento de perto.',
     socialImageAlt:
       'Lovatto Corretora de Seguros: Seu seguro, sob medida. Corretora de seguros em Canela/RS, com o site aberto num notebook e num celular.',
   },
