@@ -6,7 +6,7 @@ export const en: Dictionary = {
     description:
       'We compare leading insurers and put together a personalized comparison so you pay a fair price for the right cover, with personal service in Canela and the Serra Gaúcha, Brazil.',
     socialImageAlt:
-      'Lovatto Corretora de Seguros social card with the Portuguese tagline “Cuidamos de tudo que é importante para você” (We look after everything that matters to you) and an auto insurance policy stamped “protegido” (protected).',
+      'Lovatto Corretora de Seguros social card with the Portuguese tagline “Seu seguro, sob medida” (Your insurance, made to measure), “Corretora de seguros em Canela/RS” (insurance broker in Canela, Brazil), and the website shown on a laptop and a phone.',
   },
   nav: {
     home: 'Lovatto Corretora de Seguros, home page',
