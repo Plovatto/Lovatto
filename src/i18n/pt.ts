@@ -4,7 +4,7 @@ export const pt = {
     description:
       'Comparamos as principais seguradoras e montamos um estudo personalizado para você pagar o justo pelo seguro certo, com atendimento humano em Canela e na Serra Gaúcha.',
     socialImageAlt:
-      'Lovatto Corretora de Seguros: Cuidamos de tudo que é importante para você. Apólice de seguro auto com o carimbo protegido.',
+      'Lovatto Corretora de Seguros: Seu seguro, sob medida. Corretora de seguros em Canela/RS, com o site aberto num notebook e num celular.',
   },
   nav: {
     home: 'Lovatto Corretora de Seguros, página inicial',
