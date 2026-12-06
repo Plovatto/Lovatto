@@ -10,6 +10,10 @@ html[data-intro] .intro {
   place-items: center;
 }
 
+html[data-intro='intro'] .hero {
+  visibility: hidden;
+}
+
 html[data-intro='done'] .intro {
   pointer-events: none;
   animation: intro-dismiss 0.24s var(--ease-out-quart) forwards;

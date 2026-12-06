@@ -5,6 +5,36 @@
 @import './scroll-motion.css';
 @import './browser-chrome.css';
 
+@font-face {
+  font-family: 'Plus Jakarta Sans Fallback';
+  font-weight: 100 549;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 105.5%;
+  ascent-override: 98.39%;
+  descent-override: 21.04%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Fallback';
+  font-weight: 550 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 101.5%;
+  ascent-override: 102.27%;
+  descent-override: 21.87%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
+  size-adjust: 88%;
+  ascent-override: 112.5%;
+  descent-override: 35.23%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-brand: #d7282f;
   --color-brand-deep: #a51d24;
@@ -20,8 +50,9 @@
   --color-accent: #d7282f;
   --color-on-brand: #fceae8;
 
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

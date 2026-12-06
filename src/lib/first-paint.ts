@@ -1,6 +1,10 @@
 export const firstScreenEndId = 'hero-registry'
 
 export function holdFirstPaint(firstScreenEnd: string): void {
+  if (document.documentElement.dataset.intro !== undefined) {
+    return
+  }
+
   const [navigation] = performance.getEntriesByType('navigation')
   const reload = navigation instanceof PerformanceNavigationTiming && navigation.type === 'reload'
   const deepLink = !reload && location.hash.length > 1

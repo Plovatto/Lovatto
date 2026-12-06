@@ -372,4 +372,8 @@
   [data-active='true'] .ic-sparkle-3 {
     animation-delay: 0.8s;
   }
+
+  [data-stage^='out'] .insurance-icon * {
+    animation-play-state: paused;
+  }
 }

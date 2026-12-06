@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { Icon } from '@/components/icons/Icon'
 import { cssEasing, easeInOutCubic } from '@/components/motion/easing'
 import { useUi } from '@/i18n/CopyProvider'
+import { prefersReducedMotion } from '@/lib/media'
 import {
   type Theme,
   chooseTheme,
@@ -79,9 +80,7 @@ export function ThemeToggle() {
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     const next = oppositeTheme(getTheme())
-    const animated =
-      typeof document.startViewTransition === 'function' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const animated = typeof document.startViewTransition === 'function' && !prefersReducedMotion()
 
     if (animated) {
       revealFrom(event.currentTarget, next)

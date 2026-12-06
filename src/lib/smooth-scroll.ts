@@ -1,9 +1,23 @@
 import Lenis from 'lenis'
 
+import { reducedMotionQuery } from '@/lib/media'
+import { anchorScrollDuration, easeInOutCubicProgress } from '@/lib/scroll'
+import { holdStage, landStage, resumeStage } from '@/lib/stage'
+
 const lockedClass = 'scroll-locked'
+
+const interruptions = ['wheel', 'touchmove', 'keydown']
+
+const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
+
+const listenerOptions = { capture: true, passive: true }
+
+const flightGraceMilliseconds = 400
 
 let lenis: Lenis | null = null
 let initialized = false
+let flights = 0
+let flightTimer: number | undefined
 
 function syncWithMotionPreference(query: MediaQueryList | MediaQueryListEvent): void {
   if (query.matches) {
@@ -15,6 +29,42 @@ function syncWithMotionPreference(query: MediaQueryList | MediaQueryListEvent): 
   lenis ??= new Lenis({ autoRaf: true })
 }
 
+function endFlight(): void {
+  window.clearTimeout(flightTimer)
+  interruptions.forEach((type) =>
+    window.removeEventListener(type, interruptFlight, listenerOptions),
+  )
+}
+
+function interruptFlight(event: Event): void {
+  if (event instanceof KeyboardEvent && !scrollKeys.has(event.key)) {
+    return
+  }
+
+  flights += 1
+  endFlight()
+  lenis?.scrollTo(window.scrollY, { immediate: true })
+  resumeStage()
+}
+
+function flyTo(instance: Lenis, target: HTMLElement): void {
+  const flight = ++flights
+  const duration = anchorScrollDuration(target.getBoundingClientRect().top, window.innerHeight)
+  const land = () => {
+    if (flight === flights) {
+      flights += 1
+      endFlight()
+      landStage(target)
+    }
+  }
+
+  endFlight()
+  holdStage(target)
+  interruptions.forEach((type) => window.addEventListener(type, interruptFlight, listenerOptions))
+  flightTimer = window.setTimeout(land, duration * 1000 + flightGraceMilliseconds)
+  instance.scrollTo(target, { duration, easing: easeInOutCubicProgress, onComplete: land })
+}
+
 function scrollToHash(hash: string): boolean {
   const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
 
@@ -23,7 +73,7 @@ function scrollToHash(hash: string): boolean {
   }
 
   if (lenis) {
-    lenis.scrollTo(target)
+    flyTo(lenis, target)
   } else {
     target.scrollIntoView({ block: 'start' })
   }
@@ -78,7 +128,7 @@ export function initSmoothScroll(): void {
   initialized = true
   returnToTopOnReload()
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const reducedMotion = window.matchMedia(reducedMotionQuery)
 
   syncWithMotionPreference(reducedMotion)
   reducedMotion.addEventListener('change', syncWithMotionPreference)

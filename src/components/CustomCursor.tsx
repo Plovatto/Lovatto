@@ -1,14 +1,14 @@
 import { LazyMotion, MotionConfig, m, useMotionValue, useSpring } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
+import { useMediaQuery } from '@/components/hooks/useMediaQuery'
 import { easeOutExpo } from '@/components/motion/easing'
 import { loadMaxFeatures } from '@/components/motion/loadFeatures'
 import { CopyProvider, type IslandCopy, useUi } from '@/i18n/CopyProvider'
 import { type CursorLabels, type CursorMode, cursorLabelFor, cursorModeFor } from '@/lib/cursor'
+import { finePointerQuery, reducedMotionQuery } from '@/lib/media'
 
 const activeClass = 'has-custom-cursor'
-const finePointerQuery = '(hover: hover) and (pointer: fine)'
-const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const maxImprints = 4
 const restingRotation = -8
 const glowSpring = { stiffness: 90, damping: 22, mass: 0.7 }
@@ -40,27 +40,10 @@ function sameState(a: CursorState, b: CursorState) {
 }
 
 function useCursorEnabled() {
-  const [enabled, setEnabled] = useState(false)
+  const finePointer = useMediaQuery(finePointerQuery, false)
+  const reducedMotion = useMediaQuery(reducedMotionQuery, false)
 
-  useEffect(() => {
-    const finePointer = window.matchMedia(finePointerQuery)
-    const reducedMotion = window.matchMedia(reducedMotionQuery)
-
-    function update() {
-      setEnabled(finePointer.matches && !reducedMotion.matches)
-    }
-
-    update()
-    finePointer.addEventListener('change', update)
-    reducedMotion.addEventListener('change', update)
-
-    return () => {
-      finePointer.removeEventListener('change', update)
-      reducedMotion.removeEventListener('change', update)
-    }
-  }, [])
-
-  return enabled
+  return finePointer && !reducedMotion
 }
 
 function Cursor() {
@@ -170,6 +153,7 @@ function Cursor() {
 
   const shown = visible && state.mode !== 'text'
   const expanded = state.label !== null && shown
+  const sealLayout = expanded ? state.label : null
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]">
@@ -194,6 +178,7 @@ function Cursor() {
       <m.div className="absolute top-0 left-0" style={{ x, y }}>
         <m.div
           layout
+          layoutDependency={sealLayout}
           className={`absolute top-0 left-0 grid -translate-1/2 place-items-center border-2 border-brand outline-[1.5px] -outline-offset-[5px] outline-brand ${
             expanded
               ? 'h-8 min-w-8 bg-paper/85 px-3.5'
@@ -212,6 +197,7 @@ function Cursor() {
             <m.span
               key={state.label}
               layout="position"
+              layoutDependency={sealLayout}
               className="font-mono text-[10px] leading-none font-medium tracking-[0.14em] whitespace-nowrap text-brand uppercase"
               initial={{ opacity: 0 }}
               animate={{ opacity: expanded ? 1 : 0 }}

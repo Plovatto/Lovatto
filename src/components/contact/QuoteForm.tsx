@@ -49,6 +49,7 @@ import {
   lastInsuranceSelection,
   resolveInsuranceSelection,
 } from '@/lib/insurance-selection'
+import { prefersReducedMotion } from '@/lib/media'
 import { maskPhone } from '@/lib/phone-mask'
 import {
   type QuoteErrors,
@@ -114,7 +115,7 @@ function focusIn(panelId: string, fieldId: string | undefined) {
   if (top < 0 || bottom > window.innerHeight) {
     target.scrollIntoView({
       block: 'nearest',
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     })
   }
 }
@@ -232,11 +233,10 @@ function QuoteFormBody() {
     return () => observer.disconnect()
   }, [])
 
-  const commit = (next: QuoteValues, key: keyof QuoteValues) => {
+  const commit = (next: QuoteValues, field: QuoteField) => {
     setValues(next)
 
-    if (key in errors) {
-      const field = key as QuoteField
+    if (field in errors) {
       const message = validateQuote(next, messages)[field]
 
       setErrors((current) =>

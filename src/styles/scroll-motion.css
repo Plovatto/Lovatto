@@ -252,7 +252,8 @@
     transition-delay: 0s;
   }
 
-  [data-stage-instant] [data-motion] {
+  [data-stage-instant] [data-motion],
+  [data-motion][data-stage-instant] {
     transition: none;
   }
 

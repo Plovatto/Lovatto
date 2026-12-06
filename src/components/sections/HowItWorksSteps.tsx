@@ -15,9 +15,8 @@ import { StepItem } from '@/components/sections/how-it-works/StepItem'
 import { StepsRail } from '@/components/sections/how-it-works/StepsRail'
 import { steps as defaultSteps } from '@/data/steps'
 import { CopyProvider, type IslandCopy, useCopyValue } from '@/i18n/CopyProvider'
+import { reducedMotionQuery } from '@/lib/media'
 import { activeStepIndex, railProgress, stampedStepCount, stepTimeline } from '@/lib/steps-progress'
-
-const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
 interface HowItWorksStepsProps {
   copy?: IslandCopy | undefined

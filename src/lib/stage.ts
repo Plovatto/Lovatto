@@ -62,7 +62,33 @@ export function nextStage(current: Stage | undefined, resolved: Stage): Stage | 
   return resolved
 }
 
+export interface FlightSpan {
+  top: number
+  bottom: number
+  from: number
+  to: number
+  viewportHeight: number
+}
+
+export function isPassedInFlight({ top, bottom, from, to, viewportHeight }: FlightSpan): boolean {
+  return top < Math.max(from, to) + viewportHeight && bottom > Math.min(from, to)
+}
+
+type StageUpdate = 'auto' | 'instant' | 'enter'
+
+type ElementFilter = (element: Element) => boolean
+
+type DepartureResolver = (anchor: Element) => Departure | undefined
+
+interface StageFlight {
+  hold(target: Element): void
+  land(target: Element): void
+  resume(): void
+}
+
 let initialized = false
+
+let flight: StageFlight | undefined
 
 let viewportHeight = 0
 
@@ -85,13 +111,18 @@ function whenIdle(callback: () => void): void {
   }
 }
 
-function settleInstantly(root: HTMLElement): void {
+function settleInstantly(root: HTMLElement, then?: () => void): void {
   root.dataset.stageInstant = ''
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       delete root.dataset.stageInstant
+      then?.()
     })
   })
+}
+
+function relatedTo(target: Element): ElementFilter {
+  return (element) => element.contains(target) || target.contains(element)
 }
 
 function markRetarget(root: HTMLElement, flips: WeakMap<Element, number>): void {
@@ -119,18 +150,33 @@ export function initStage(): void {
   const inBand = new WeakMap<Element, boolean>()
   const mostlyVisible = new WeakMap<Element, boolean>()
   const flips = new WeakMap<Element, number>()
+  let held = false
+  let flightCount = 0
 
-  function update(root: Element, top: number) {
+  function inView(root: Element): boolean {
+    return (inBand.get(root) ?? false) || (mostlyVisible.get(root) ?? false)
+  }
+
+  function place(root: Element, stage: Stage) {
+    if (!(root instanceof HTMLElement) || root.dataset.stage === stage) {
+      return
+    }
+
+    observed.add(root)
+    settleInstantly(root)
+    root.dataset.stage = stage
+  }
+
+  function update(root: Element, top: number, mode: StageUpdate = 'auto') {
     if (!(root instanceof HTMLElement)) {
       return
     }
 
     const first = !observed.has(root)
     const current = root.dataset.stage
-    const inView = (inBand.get(root) ?? false) || (mostlyVisible.get(root) ?? false)
     const stage = nextStage(
       isStage(current) ? current : undefined,
-      resolveStage(inView, top, viewportHeight * stageBandRatio),
+      resolveStage(inView(root), top, viewportHeight * stageBandRatio),
     )
 
     observed.add(root)
@@ -139,9 +185,13 @@ export function initStage(): void {
       return
     }
 
-    if (first) {
+    if (first || mode === 'instant') {
       settleInstantly(root)
     } else {
+      if (mode === 'enter') {
+        flips.delete(root)
+      }
+
       markRetarget(root, flips)
     }
 
@@ -152,7 +202,10 @@ export function initStage(): void {
     (entries) => {
       for (const entry of entries) {
         inBand.set(entry.target, entry.isIntersecting)
-        update(entry.target, entry.boundingClientRect.top)
+
+        if (!held) {
+          update(entry.target, entry.boundingClientRect.top)
+        }
       }
     },
     { rootMargin: `${-stageBandRatio * 100}% 0px` },
@@ -162,7 +215,10 @@ export function initStage(): void {
     (entries) => {
       for (const entry of entries) {
         mostlyVisible.set(entry.target, entry.intersectionRatio >= stageVisibleRatio)
-        update(entry.target, entry.boundingClientRect.top)
+
+        if (!held) {
+          update(entry.target, entry.boundingClientRect.top)
+        }
       }
     },
     { threshold: [0, stageVisibleRatio] },
@@ -175,15 +231,15 @@ export function initStage(): void {
     visibilityObserver.observe(root)
   }
 
-  const reconcileDepartures = observeDepartures()
+  const reconcileDepartures = observeDepartures(() => held)
 
-  function reconcile() {
+  function measure() {
     measureViewport()
 
     const height = viewportHeight
-    const measured = roots.map((root) => ({ root, bounds: root.getBoundingClientRect() }))
 
-    for (const { root, bounds } of measured) {
+    return roots.map((root) => {
+      const bounds = root.getBoundingClientRect()
       const visible = Math.max(0, Math.min(bounds.bottom, height) - Math.max(bounds.top, 0))
 
       inBand.set(
@@ -191,6 +247,13 @@ export function initStage(): void {
         bounds.bottom > height * stageBandRatio && bounds.top < height * (1 - stageBandRatio),
       )
       mostlyVisible.set(root, bounds.height > 0 && visible / bounds.height >= stageVisibleRatio)
+
+      return { root, bounds }
+    })
+  }
+
+  function reconcile() {
+    for (const { root, bounds } of measure()) {
       update(root, bounds.top)
     }
 
@@ -201,8 +264,92 @@ export function initStage(): void {
 
   function scheduleReconcile() {
     window.clearTimeout(settleTimer)
-    settleTimer = window.setTimeout(reconcile, reconcileDelay)
+
+    if (!held) {
+      settleTimer = window.setTimeout(reconcile, reconcileDelay)
+    }
   }
+
+  function hold(target: Element) {
+    held = true
+    flightCount += 1
+    window.clearTimeout(settleTimer)
+
+    const related = relatedTo(target)
+    const measured = measure()
+    const from = window.scrollY
+    const to = from + target.getBoundingClientRect().top
+    const offscreen = (bounds: DOMRect) => bounds.bottom <= 0 || bounds.top >= viewportHeight
+    const passed = measured.filter(
+      ({ root, bounds }) =>
+        !related(root) &&
+        offscreen(bounds) &&
+        isPassedInFlight({
+          top: bounds.top + from,
+          bottom: bounds.bottom + from,
+          from,
+          to,
+          viewportHeight,
+        }),
+    )
+
+    for (const { root, bounds } of measured) {
+      if (related(root) && offscreen(bounds)) {
+        place(root, resolveStage(false, bounds.top, 0))
+      }
+    }
+
+    for (const { root } of passed) {
+      place(root, 'in')
+    }
+
+    const passedRoots = passed.map(({ root }) => root)
+
+    reconcileDepartures(
+      (anchor) => passedRoots.some((root) => root.contains(anchor)),
+      () => undefined,
+    )
+  }
+
+  function land(target: Element) {
+    const related = relatedTo(target)
+    const flightAtLanding = flightCount
+    const entering: { root: Element; top: number }[] = []
+
+    settleInstantly(document.documentElement, () => {
+      if (flightCount !== flightAtLanding) {
+        return
+      }
+
+      held = false
+
+      for (const { root, top } of entering) {
+        update(root, top, 'enter')
+      }
+
+      reconcileDepartures(related)
+    })
+
+    for (const { root, bounds } of measure()) {
+      if (related(root) && inView(root)) {
+        entering.push({ root, top: bounds.top })
+      } else {
+        update(root, bounds.top, 'instant')
+      }
+    }
+
+    reconcileDepartures((anchor) => !related(anchor))
+  }
+
+  function resume() {
+    flightCount += 1
+    held = false
+    reconcile()
+  }
+
+  flight = { hold, land, resume }
+  settleInstantly(document.documentElement)
+  reconcile()
 
   function handleResize() {
     measureViewport()
@@ -212,6 +359,18 @@ export function initStage(): void {
   window.addEventListener('scroll', scheduleReconcile, { passive: true })
   window.addEventListener('resize', handleResize, { passive: true })
   window.addEventListener('load', scheduleReconcile)
+}
+
+export function holdStage(target: Element): void {
+  flight?.hold(target)
+}
+
+export function landStage(target: Element): void {
+  flight?.land(target)
+}
+
+export function resumeStage(): void {
+  flight?.resume()
 }
 
 function departureAnchor(element: HTMLElement): Element {
@@ -246,23 +405,43 @@ function applyDeparture(elements: readonly HTMLElement[], departure: Departure |
   }
 }
 
-function observeDepartures(): () => void {
+function observeDepartures(
+  isHeld: () => boolean,
+): (include?: ElementFilter, resolve?: DepartureResolver) => void {
   const departObserver = new IntersectionObserver(
     (entries) => {
+      if (isHeld()) {
+        return
+      }
+
       for (const entry of entries) {
         const departure = resolveDeparture({
           top: entry.boundingClientRect.top,
           bottom: entry.boundingClientRect.bottom,
           ...departureArea(),
         })
+        const elements = departing.get(entry.target) ?? []
+        const anchor = entry.target
 
-        applyDeparture(departing.get(entry.target) ?? [], departure)
+        if (!settled.has(anchor)) {
+          settled.add(anchor)
+
+          if (
+            anchor instanceof HTMLElement &&
+            elements.some((element) => element.dataset.depart !== departure)
+          ) {
+            settleInstantly(anchor)
+          }
+        }
+
+        applyDeparture(elements, departure)
       }
     },
     { rootMargin: `${-departTopRatio * 100}% 0px ${-departBottomRatio * 100}% 0px` },
   )
 
   const departing = new Map<Element, HTMLElement[]>()
+  const settled = new WeakSet<Element>()
 
   function observe(element: Element) {
     if (!(element instanceof HTMLElement) || element.closest('astro-island[ssr]')) {
@@ -314,17 +493,16 @@ function observeDepartures(): () => void {
     attributeFilter: ['ssr'],
   })
 
-  return () => {
+  return (include = () => true, resolve = departureFor) => {
     for (const anchor of departing.keys()) {
       if (!anchor.isConnected) {
         departing.delete(anchor)
       }
     }
 
-    const departures = [...departing].map(([anchor, elements]) => ({
-      elements,
-      departure: departureFor(anchor),
-    }))
+    const departures = [...departing]
+      .filter(([anchor]) => include(anchor))
+      .map(([anchor, elements]) => ({ elements, departure: resolve(anchor) }))
 
     for (const { elements, departure } of departures) {
       applyDeparture(elements, departure)
